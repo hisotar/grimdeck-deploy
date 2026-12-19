@@ -7,7 +7,13 @@ const SettingsUI=(()=>{
  const noMotion=()=>document.documentElement.dataset.motion==='off';
  let active, controller, next, loading, openings;
  const panelStatus=(id,value)=>{$(id).textContent=value;};
+ function setMotion(value){
+  document.documentElement.dataset.motion=value;
+  try{localStorage.setItem('grimdeck.motion',value);}catch{}
+  preferenceButtons();
+ }
  function preferenceButtons(){
+  $('motionToggle').setAttribute('aria-checked',String(!noMotion()));
   for(const b of document.querySelectorAll('[data-motion-choice]'))b.setAttribute('aria-pressed',String(b.dataset.motionChoice===(noMotion()?'off':'on')));
   for(const b of document.querySelectorAll('[data-language]'))b.setAttribute('aria-pressed',String(b.dataset.language===I18n.lang));
  }
@@ -92,12 +98,8 @@ const SettingsUI=(()=>{
  }
  function bind(){
   $('openSettings').onclick=()=>go('settings');
-  for(const b of document.querySelectorAll('[data-motion-choice]'))b.onclick=()=>{
-   const v=b.dataset.motionChoice;
-   document.documentElement.dataset.motion=v;
-   try{localStorage.setItem('grimdeck.motion',v);}catch{}
-   preferenceButtons();
-  };
+  $('motionToggle').onclick=()=>setMotion(noMotion()?'on':'off');
+  for(const b of document.querySelectorAll('[data-motion-choice]'))b.onclick=()=>setMotion(b.dataset.motionChoice);
   for(const b of document.querySelectorAll('[data-language]'))b.onclick=()=>I18n.set(b.dataset.language);
   $('historyMore').onclick=()=>historyPage(controller.signal);
   $('copyReferral').onclick=async()=>{

@@ -88,7 +88,7 @@ const grimBoot=(()=>{
  };
 })();
 </script>
-<main inert><header class="game-header">
+<main inert><div id="gameScroll"><header class="game-header">
  <svg width="0" height="0" aria-hidden="true" class="game-symbols"><defs>
  <symbol id="sigil-influence" viewBox="0 0 32 32">
   <circle cx="16" cy="16" r="14" fill="#261e30" stroke="#a18ab7"/>
@@ -129,7 +129,22 @@ const grimBoot=(()=>{
 </header><div id="questToast" role="status" aria-atomic="true"></div><div id="notice" role="status" data-i18n-text="Loading your collection…">Загружаем коллекцию…</div><button id="retry" hidden data-i18n-text="Retry request">Повторить запрос</button><section id="home">
  <div class="home-scene">
  <div class="wordmark"><h1>GRIM DECK</h1><span data-i18n-text="The Witcher">Ведьмак</span></div>
- <div id="stage" class="draw-stage"><div class="wing" aria-hidden="true"></div><div class="stack" aria-hidden="true"></div><div class="contact" aria-hidden="true"></div><div id="card" class="draw-card"><i class="paper-edge" aria-hidden="true"></i><div class="back" aria-hidden="true"></div><button type="button" id="face" class="front" hidden></button></div><div class="draw-result" role="status" aria-atomic="true"><span id="drawRarity"></span><span id="newCardPanel" class="new-card-label" hidden data-i18n-text="New">Новая</span></div></div><div class="actions"><button class="primary" data-size="1" disabled data-i18n-text="Spin">Крутить</button><button data-size="10" disabled>×10</button><button data-size="50" disabled>×50</button></div>
+ <div id="stage" class="draw-stage"><div class="wing" aria-hidden="true"></div><div class="stack" aria-hidden="true"></div><div class="contact" aria-hidden="true"></div><div id="card" class="draw-card"><i class="paper-edge" aria-hidden="true"></i><div class="back" aria-hidden="true"></div><button type="button" id="face" class="front" hidden></button></div><div class="draw-result" role="status" aria-atomic="true"><span id="drawRarity"></span><span id="newCardPanel" class="new-card-label" hidden data-i18n-text="New">Новая</span></div></div>
+<div class="actions">
+ <button id="drawNow" class="primary" type="button" disabled>
+  <b data-i18n-text="Spin">Крутить</b>
+  <small id="drawCost" hidden></small>
+ </button>
+ <label class="draw-count">
+  <span id="drawAmount" aria-hidden="true">×1</span>
+  <svg viewBox="0 0 16 10" aria-hidden="true"><path d="M1 1l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  <select id="drawSize" aria-label="Количество круток" data-i18n-aria-label="Number of spins" disabled>
+   <option value="1">×1</option>
+   <option value="10">×10</option>
+   <option value="50">×50</option>
+  </select>
+ </label>
+</div>
 <div class="spin-line"><b id="free"></b></div>
 <div class="refill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="freeTimer"></span></div>
 <p id="drawBoost" class="boost-status" hidden></p>
@@ -217,12 +232,25 @@ const grimBoot=(()=>{
   <div class="quest-posting"><div class="quest-plaque" aria-hidden="true" data-i18n-text="NOTICES AND CONTRACTS"><span>✦</span> ОБЪЯВЛЕНИЯ И ЗАКАЗЫ <span>✦</span></div><div id="questBoard" class="quest-board"></div></div>
  </section>
  <section id="tool-collections" class="deck-tool" aria-labelledby="collections-title" hidden>
-  <a class="deck-back" href="#home"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Deck">Колода</span></a>
-  <h1 id="collections-title" tabindex="-1" data-i18n-text="Collection">Коллекция</h1><div class="album-tabs"><a href="#album" data-i18n-text="Cards">Карты</a><a href="#tool-collections" data-i18n-text="Sets">Наборы</a></div>
-  <p class="mini-intro" data-i18n-text="Collect all the cards in a set to claim its reward once.">Собери все карты подборки, чтобы один раз забрать её награду.</p>
-  <p id="collectionsSummary" class="mini-summary"></p>
-  <div id="collectionsList" class="mini-list"></div>
-  <div id="collectionAnnouncement" class="mini-announcement" role="status" aria-atomic="true"></div>
+  <div id="setCatalog">
+   <h1 id="collections-title" tabindex="-1" data-i18n-text="Collection">Коллекция</h1>
+   <div class="album-tabs"><a href="#album" data-i18n-text="Cards">Карты</a><a href="#tool-collections" data-i18n-text="Sets">Наборы</a></div>
+   <div class="set-tools">
+    <div id="setFilters" role="group" aria-label="Фильтры наборов" data-i18n-aria-label="Set filters">
+     <button type="button" data-sets="all" aria-pressed="true"><span data-i18n-text="All">Все</span> · <span id="setTotal"></span></button>
+     <button type="button" data-sets="started" aria-pressed="false" data-i18n-text="In progress">Собираю</button>
+     <button type="button" data-sets="ready" aria-pressed="false"><span data-i18n-text="Rewards">Награды</span> · <span id="setReady"></span></button>
+    </div>
+    <input id="setQuery" type="search" enterkeyhint="search" aria-label="Поиск по наборам и картам" data-i18n-aria-label="Search sets and cards" placeholder="Название набора или карты" data-i18n-placeholder="Set or card name" hidden>
+    <button type="button" id="setSearch" aria-label="Поиск" data-i18n-aria-label="Search" aria-expanded="false" aria-controls="setQuery"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg><span aria-hidden="true" hidden>×</span></button>
+   </div>
+   <p id="collectionsSummary" role="status" class="mini-announcement"></p>
+   <div id="collectionsList"></div>
+   <div id="setPages" role="group" aria-label="Страницы наборов" data-i18n-aria-label="Set pages"></div>
+  </div>
+  <a id="setBack" class="deck-back" href="#tool-collections" hidden><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Sets">Наборы</span></a>
+  <div id="setDetail" hidden></div>
+  <div id="collectionAnnouncement" role="status" aria-atomic="true"></div>
  </section>
  <section id="battle" class="deck-tool" aria-labelledby="battleTitle" hidden>
   <h1 id="battleTitle" data-i18n-text="Battle">Бой</h1>
@@ -260,29 +288,52 @@ const grimBoot=(()=>{
  <a id="profileBack" class="deck-back" href="#tool-rank"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Leaderboard">Топ</span></a>
  <p id="profileStatus" role="status"></p>
  <div id="profileContent" hidden>
-  <div class="season-hero profile-hero">
-   <div id="profilePortrait"></div><p id="profileRank" class="season-kicker"></p><h1 id="profileTitle"></h1><p id="profileUniverse"></p>
+  <div class="profile-hero">
+   <div id="profilePortrait"></div>
+   <template id="editBadge"><span class="edit-badge"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></svg></span></template>
+   <h1 id="profileTitle"></h1>
+   <p><span id="profileUniverse"></span>　·　<span id="profileRank"></span></p>
   </div>
   <div id="profileEditor" class="season-panel" hidden></div>
-  <div class="season-panel influence-panel"><h2 data-i18n-text="Influence"><svg class="influence-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#sigil-influence"/></svg>Влияние</h2><strong id="profileInfluence"></strong></div>
-  <section class="season-panel profile-stat-panel" aria-labelledby="profileStatsTitle"><h2 id="profileStatsTitle" data-i18n-text="Stats">Статистика</h2><dl id="profileStats" class="profile-stats"></dl></section>
-  <div id="profileAchievements" class="season-panel"><h2 data-i18n-text="Achievements">Достижения</h2><ul id="profileMedals"></ul></div>
+  <dl id="profileStats">
+   <div><dt data-i18n-text="Influence"><svg class="influence-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#sigil-influence"/></svg>Влияние</dt><dd id="profileInfluence"></dd></div>
+   <div><dt data-i18n-text="Contracts">Заказы</dt><dd id="profileContracts"></dd></div>
+   <div><dt data-i18n-text="PvP wins">Победы PvP</dt><dd id="profileWins"></dd></div>
+  </dl>
+  <h2 id="profileCollectionTitle" class="chapter-title"></h2>
+  <a id="profileShelf">
+   <span data-i18n-text="Season cards">Карты сезона</span>
+   <span class="collection-progress"><span class="progress-bar"><i></i></span><span id="profileCount"></span></span>
+   <span id="shelfCards" aria-hidden="true"></span>
+  </a>
+  <h2 class="chapter-title" data-i18n-text="Achievements">Достижения</h2>
+  <div id="profileMedals">
+   <button type="button" data-frames="frost"><span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg></span><b data-i18n-text="Collector">Коллекционер</b></button>
+   <button type="button" data-frames="ivy blood"><span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6q-2 7-9 10-7-3-9-10V6zM7 11l4 4 6-7"/></svg></span><b data-i18n-text="Hunter">Охотник</b></button>
+   <button type="button" data-frames="ember"><span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12c0 7-2 12-6 12S6 10 6 3Zm0 2H2q0 7 7 7m9-7h4q0 7-7 7m-3 3v4m-5 2h10m-8-1 3-2 3 2"/></svg></span><b data-i18n-text="Renown">Признание</b></button>
+  </div>
+  <ul id="medalDetails" class="season-panel" hidden></ul>
+  <div id="profilePremium" class="premium-banner" hidden><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-3 12H5Zm4 15h12"/></svg><span data-i18n-text="Premium">Премиум</span><small></small></div>
  </div>
 </section>
 <section id="settings" class="deck-tool settings-view" aria-labelledby="settings-title" hidden>
- <a class="deck-back settings-back" href="#home"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Deck">Колода</span></a>
  <h1 id="settings-title" tabindex="-1" data-i18n-text="Settings">Настройки</h1>
- <button id="sound" type="button" class="settings-wide"></button>
- <ul class="settings-menu">
-  <li><a href="#profile"><span class="setting-sigil" aria-hidden="true">♙</span><b data-i18n-text="Profile">Профиль</b><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg></a></li>
-  <li><a href="#settings-motion"><span class="setting-sigil" aria-hidden="true">◈</span><b data-i18n-text="Animations">Анимации</b><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg></a></li>
-  <li><a href="#settings-invite"><span class="setting-sigil" aria-hidden="true">✚</span><b data-i18n-text="Invite a friend">Пригласить друга</b><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg></a></li>
-  <li><a href="#settings-history"><span class="setting-sigil" aria-hidden="true">▤</span><b data-i18n-text="Spin history">История круток</b><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg></a></li>
-  <li><a href="#settings-language"><span class="setting-sigil" aria-hidden="true">◎</span><b data-i18n-text="Language">Язык</b><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg></a></li>
-  <li><a href="#settings-guide"><span class="setting-sigil" aria-hidden="true">◇</span><b data-i18n-text="How to play">Как играть</b><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg></a></li>
- </ul>
- <article class="settings-panel premium-panel" aria-labelledby="premiumTitle">
-  <h2 id="premiumTitle"><span aria-hidden="true">✦</span> <span data-i18n-text="Premium">Премиум</span></h2>
+ <h2 class="chapter-title" data-i18n-text="Game">Игра</h2>
+ <div class="settings-group">
+  <button id="sound" type="button" role="switch" aria-checked="true"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span data-i18n-text="Sound">Звук</span><i class="preference-switch" aria-hidden="true"></i></button>
+  <button id="motionToggle" type="button" role="switch" aria-checked="true"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 2v6m-3-3h6m-2 9v7m-3-3h6"/></svg><span data-i18n-text="Animations">Анимации</span><i class="preference-switch" aria-hidden="true"></i></button>
+  <a href="#settings-language"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg><span data-i18n-text="Language">Язык</span><small data-i18n-text="English">Русский</small><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
+ </div>
+ <h2 class="chapter-title" data-i18n-text="Player">Игрок</h2>
+ <div class="settings-group">
+  <a href="#profile"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 8 0 0 1 16 0z"/></svg><span data-i18n-text="My profile">Мой профиль</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
+  <a href="#settings-history"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 7M3 6v6h5m4-5v6l3 2"/></svg><span data-i18n-text="Spin history">История круток</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
+  <a href="#settings-invite"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 20a7 7 0 0 1 14 0m0-10h8m-4-4v8"/></svg><span data-i18n-text="Invite a friend">Пригласить друга</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
+  <a href="#settings-guide"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg><span data-i18n-text="How to play">Как играть</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
+ </div>
+ <details class="premium-panel">
+  <summary class="premium-banner"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-3 12H5Zm4 15h12"/></svg><span><span data-i18n-text="Premium">Премиум</span><small data-i18n-text="Benefits · Coming soon">Преимущества · Скоро</small></span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></summary>
+  <div class="settings-panel">
   <ul>
    <li data-i18n-text="Double the chance of drawing a mythic card">Удвоенный шанс получить мифическую карту</li>
    <li data-i18n-text="Free spins every 1.5 hours instead of 3">Бесплатные крутки каждые 1,5 часа вместо 3</li>
@@ -292,7 +343,8 @@ const grimBoot=(()=>{
   </ul>
   <p id="premiumNote" data-i18n-text="Premium is not available to purchase yet.">Оформление премиума пока недоступно.</p>
   <button class="primary settings-wide" type="button" aria-describedby="premiumNote" disabled data-i18n-text="Get Premium">Оформить премиум</button>
- </article>
+  </div>
+ </details>
 </section>
 <section id="settings-motion" class="deck-tool settings-view" aria-labelledby="settings-motion-title" hidden>
  <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
@@ -360,4 +412,5 @@ const grimBoot=(()=>{
  </div>
  <div class="card-view-actions"><button id="detailBack" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 7-7m-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n-text="Go back">Вернуться</span></button></div>
 </section>
+</div>
 <nav aria-label="Разделы" data-i18n-aria-label="Sections"><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16H7zM4 7v14m16-18v14M9 12l3-4 3 4-3 4z"/></svg><span data-i18n-text="Deck">Колода</span></a><a href="#album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14M6 9h3m6 0h3M6 13h3m6 0h3"/></svg><span data-i18n-text="Collection">Коллекция</span></a><a href="#battle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 3 .5L20 18m-4 2 4-4m-2 2 3 3M20 4l-3 .5L4 18m0-2 4 4m-2-2-3 3"/></svg><span data-i18n-text="Battle">Бой</span></a><a href="#tool-craft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12V4h8v5c-4 0-6 1-6 4v3l4 3v1H6v-1l4-3v-3C6 12 3 10 2 6ZM11 16h5"/></svg><span data-i18n-text="Craft">Крафт</span></a><a href="#tool-rank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12c0 7-2 12-6 12S6 10 6 3Zm0 2H2q0 7 7 7m9-7h4q0 7-7 7m-3 3v4m-5 2h10m-8-1 3-2 3 2"/></svg><span data-i18n-text="Top">Топ</span></a></nav></main><dialog id="deckPicker" aria-labelledby="deckPickerTitle"><h2 id="deckPickerTitle" data-i18n-text="Choose a card">Выбор карты</h2><form method="dialog"><button value="cancel" autofocus data-i18n-text="Close">Закрыть</button></form><div id="deckChoices"></div></dialog><dialog id="clearConfirm" aria-labelledby="clearTitle"><h2 id="clearTitle" data-i18n-text="Delete all cards?">Удалить все карты?</h2><p data-i18n-text="All cards and duplicates will be removed from your collection. You will not receive dust. This cannot be undone.">Все карты и копии исчезнут из твоей коллекции. Пыль не начислится. Отменить удаление нельзя.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Delete all cards">Удалить все карты</button></form></dialog><dialog id="dustConfirm" aria-labelledby="dustConfirmTitle"><h2 id="dustConfirmTitle" data-i18n-text="Clear dust?">Обнулить пыль?</h2><p data-i18n-text="You will lose all your dust but keep your cards, spins and crowns.">Вся пыль исчезнет. Карты, крутки и кроны останутся.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Clear dust">Обнулить пыль</button></form></dialog></body></html>

@@ -14,16 +14,17 @@ const SeasonUI=(()=>{
   regal:['Royal Seal','Paid · not yet available'],eclipse:['Black Sun','Paid · not yet available']
  };
  const frameNames={ember:'Искры Пограничья',ivy:'Терновый венец',frost:'Северное сияние',blood:'Кровь древних'};
+ const frameGoals={ember:'100 влияния за сезон',ivy:'5 выполненных заказов',frost:'25 разных карт за сезон',blood:'20 выполненных заказов'};
  let request=0, controller, editing='', loaded, topData, confirmedIdentity;
  const profileId=()=>location.hash.match(/^#profile\/([0-9a-f]{24})$/)?.[1]||'me';
- function portrait(avatar,frame){
+ function portrait(avatar,frame,large=false){
   const box=node('span',undefined,'season-portrait');box.dataset.frame=frame;
   box.setAttribute('aria-hidden','true');
   const face=node('span',sigils[avatar]?.[0]||'✦','season-face');box.append(face);
   const remote=typeof avatar==='string'&&/^https:\/\/(?:t\.me\/i\/userpic\/|(?:(?:cdn[0-9]*\.)?telegram-cdn\.org)\/)/.test(avatar);
   if(remote||avatar==='wolf'||/^WIT_[CRELM][0-9]{2}$/.test(avatar)){
    const img=new Image();img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-   const loadMedallion=()=>{img.className='avatar-medallion';img.onerror=()=>img.remove();img.src='/art/mobile/witcher-icon.png';};
+   const loadMedallion=()=>{img.className='avatar-medallion';img.onerror=()=>img.remove();img.src=large?'/art/mobile/wolf.webp':'/art/mobile/witcher-icon.png';};
    img.onerror=remote?loadMedallion:()=>img.remove();
    if(avatar==='wolf')loadMedallion();else img.src=remote?avatar:albumArtUrl(avatar);
    face.append(img);
@@ -52,14 +53,13 @@ const SeasonUI=(()=>{
    link.append(place,portrait(p.avatar,p.frame),label,score);li.append(link);return li;
   }));
  }
- function statsRow(label,value){const row=node('div');row.append(node('dt',label),node('dd',value));return row;}
  function setEditing(mode){editing=mode;renderEditor();$('profileEditor').querySelector('input, button')?.focus();}
  function renderEditor(){
   const p=loaded, area=$('profileEditor');area.hidden=!p?.mine||!editing;
   if(area.hidden){area.replaceChildren();return;}
   const act=(field,value)=>{if(!busy&&!pending)void transact('edit-profile',0,1,{[field]:value});};
   if(editing==='portrait'){
-   area.replaceChildren(node('h2',t('Оформление профиля','Profile appearance')),button(t('Сменить аватарку','Change avatar'),()=>setEditing('avatar')),button(t('Сменить рамку','Change frame'),()=>setEditing('frame')));
+   area.replaceChildren(node('h2',t('Изменить профиль','Edit profile')),button(t('Изменить имя','Edit name'),()=>setEditing('name')),button(t('Сменить аватарку','Change avatar'),()=>setEditing('avatar')),button(t('Сменить рамку','Change frame'),()=>setEditing('frame')));
   }else if(editing==='name'){
    const form=node('form'),label=node('label',t('Новое имя ','New name ')),input=node('input');
    input.required=true;input.minLength=2;input.maxLength=24;input.value=p.name;input.autocomplete='off';label.append(input);
@@ -84,22 +84,55 @@ const SeasonUI=(()=>{
   area.append(button(t('Закрыть','Close'),()=>{setEditing('');$('profilePortrait').querySelector('button')?.focus();}));
   block(busy||!!pending);
  }
+ function medals(p){
+  const details=$('medalDetails'),buttons=[...$('profileMedals').children];
+  details.hidden=true;
+  for(const b of buttons){
+   const keys=b.dataset.frames.split(' ');
+   b.classList.toggle('earned',keys.some(key=>p.achievements.includes(key)));
+   b.setAttribute('aria-expanded','false');
+   b.setAttribute('aria-controls','medalDetails');
+   b.onclick=()=>{
+    const open=b.getAttribute('aria-expanded')!=='true';
+    for(const tile of buttons)tile.setAttribute('aria-expanded',String(open&&tile===b));
+    details.hidden=!open;
+    if(!open)return;
+    details.replaceChildren(...keys.map(key=>{
+     const unlocked=p.achievements.includes(key), row=node('li');
+     const name=t(frameNames[key],frames[key][0]);
+     row.append(node('b',name),node('span',unlocked?t('✓ Рамка открыта','✓ Frame unlocked'):t(frameGoals[key],frames[key][1])));
+     return row;
+    }));
+    details.scrollIntoView({block:'nearest'});
+   };
+  }
+ }
  function profile(p){
   loaded=p;
-  const art=portrait(p.avatar,p.frame);
+  const art=portrait(p.avatar,p.frame,true);
   if(p.mine){
    const b=button(undefined,()=>setEditing(editing==='portrait'?'':'portrait'));b.className='portrait-button';
-   b.setAttribute('aria-label',t('Изменить аватарку или рамку','Change avatar or frame'));b.append(art);$('profilePortrait').replaceChildren(b);
+   b.setAttribute('aria-label',t('Изменить профиль','Edit profile'));
+   b.append(art,$('editBadge').content.cloneNode(true));$('profilePortrait').replaceChildren(b);
   }else $('profilePortrait').replaceChildren(art);
-  $('profileRank').textContent=t(`МЕСТО В ТОПЕ · #${p.rank}`,`LEADERBOARD RANK · #${p.rank}`);
-  $('profileTitle').replaceChildren(node('span',p.name));
-  if(p.mine){const b=button(t('Изменить имя','Edit name'),()=>setEditing('name'));b.className='rename-button';$('profileTitle').append(b);}
+  $('profileTitle').textContent=p.name;
+  $('profileRank').textContent=t(`№ ${p.rank} в топе`,`Rank #${p.rank}`);
   $('profileUniverse').textContent=universe(p.universe);
   $('profileInfluence').textContent=number.format(p.influence);
-  const rows=[statsRow(t(`Коллекция · ${p.universe}`,`Collection · ${universe(p.universe)}`),t(`${p.cards} из ${p.totalCards}`,`${p.cards} of ${p.totalCards}`)),statsRow(t('Победы на арене','Arena wins'),number.format(p.arenaWins)),statsRow(t('Выполненные заказы','Completed contracts'),number.format(p.contracts))];
-  if(p.mine)rows.push(statsRow(t('Премиум','Premium'),p.premiumUntil?t(`Активен до ${day.format(p.premiumUntil*1000)}`,`Active until ${day.format(p.premiumUntil*1000)}`):t('Неактивен','Inactive')));
-  $('profileStats').replaceChildren(...rows);
-  $('profileMedals').replaceChildren(...(p.achievements.length?p.achievements.map(key=>node('li',t(frameNames[key]||key,frames[key]?.[0]??key))):[node('li',t('Пока нет открытых рамок за достижения','No achievement frames unlocked yet'))]));
+  $('profileWins').textContent=number.format(p.arenaWins);
+  $('profileContracts').textContent=number.format(p.contracts);
+  $('profileCollectionTitle').textContent=p.mine?t('Моя коллекция','My collection'):t('Коллекция','Collection');
+  const shelf=$('profileShelf');
+  if(p.mine)shelf.href='#album';else shelf.removeAttribute('href');
+  $('profileCount').textContent=`${p.cards} / ${p.totalCards}`;
+  shelf.querySelector('i').style.width=100*p.cards/Math.max(1,p.totalCards)+'%';
+  $('shelfCards').replaceChildren(...['WIT_R03','WIT_R22'].map(id=>{
+   const img=new Image();img.alt='';img.decoding='async';img.src=albumArtUrl(id);
+   img.onerror=()=>img.remove();return img;
+  }));
+  medals(p);
+  $('profilePremium').hidden=!p.mine;
+  $('profilePremium').querySelector('small').textContent=p.premiumUntil?t(`Активен до ${day.format(p.premiumUntil*1000)}`,`Active until ${day.format(p.premiumUntil*1000)}`):t('Неактивен','Inactive');
   renderEditor();$('profileContent').hidden=false;
  }
  async function open(pane){
@@ -144,9 +177,9 @@ const SeasonUI=(()=>{
   if(!loaded?.mine||targetPane()!=='profile'||![loaded.id,'me'].includes(profileId()))return;
   const changedAvatar=loaded.avatar!==identity.avatar;
   Object.assign(loaded,identity);
-  $('profileTitle').querySelector('span').textContent=loaded.name;
+  $('profileTitle').textContent=loaded.name;
   const art=$('profilePortrait').querySelector('.season-portrait');
-  if(changedAvatar)art.replaceWith(portrait(loaded.avatar,loaded.frame));else art.dataset.frame=loaded.frame;
+  if(changedAvatar)art.replaceWith(portrait(loaded.avatar,loaded.frame,true));else art.dataset.frame=loaded.frame;
   if(editing==='name')$('profileEditor').querySelector('input').value=loaded.name;
   if(changedAvatar&&editing==='frame')renderEditor();
   else if(editing==='avatar')for(const tile of $('profileEditor').querySelectorAll('[data-choice]'))tile.querySelector('.season-portrait').dataset.frame=loaded.frame;

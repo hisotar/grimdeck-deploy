@@ -4,7 +4,7 @@ const rarities={C:[I18n.text('Обычная','Common'),'♠'],R:[I18n.text('Р�
 const rarityGroups=[['M',I18n.text('Мифические','Mythic')],['L',I18n.text('Легендарные','Legendary')],['E',I18n.text('Эпические','Epic')],['R',I18n.text('Редкие','Rare')],['C',I18n.text('Обычные','Common')]];
 const catalog=window.GRIM_CARDS;
 const cards=new Map(catalog.map(c=>[c[0],c]));
-const buttons=[...document.querySelectorAll('[data-size]')];
+const drawSize=$('drawSize'), drawNow=$('drawNow'), gameScroll=$('gameScroll');
 const grants=[...document.querySelectorAll('[data-grant]')];
 const testPanel=$('testPanel'), clearConfirm=$('clearConfirm');
 const dustConfirm=$('dustConfirm');
@@ -101,7 +101,7 @@ function bindDetail(button,id){
   const from=targetPane();
   if(activePane!==from||from==='detail'||!$(from).contains(button))return;
   const index=detailTriggers(from,id).indexOf(button);
-  history.pushState({cardView:{stamp:pageStamp,id,from,top:window.scrollY,index}},'','#detail');
+  history.pushState({cardView:{stamp:pageStamp,id,from,top:gameScroll.scrollTop,index}},'','#detail');
   route();
  };
 }
@@ -397,53 +397,163 @@ function collectionCard(id,owned){
  card.append(image,node('span',name,'mini-card-name'));
  return card;
 }
+const covers={necrophages:'R04',relicts:'R03',winged:'R01',constructs:'C17',beasts:'C21',specters:'C33',velen:'R24'};
+const pageSize=6;
+let setPage=1, setFilter='all', announcementTimer;
+const setPath=()=>location.hash.match(/^#tool-collections\/([a-z-]+)$/)?.[1];
+const refreshSets=()=>renderCollections(busy||!!pending||!state);
+function claimButton(set,compact){
+ const b=node('button',compact?I18n.text('Забрать','Claim'):I18n.text('Забрать награду','Claim reward'),'primary mini-claim');
+ b.type='button';
+ b.setAttribute('aria-label',I18n.text(`Забрать награду за набор «${set.ru}»`,`Claim reward for ${set.en}`));
+ b.onclick=()=>transact('claim-collection',0,1,{collection:set.id});
+ return b;
+}
+function setPanel({set,count,ready}){
+ const panel=node('article',undefined,'mini-set');panel.dataset.collection=set.id;
+ const title=node('h1',I18n.text(set.ru,set.en));title.id='setTitle';title.tabIndex=-1;
+ panel.setAttribute('aria-labelledby',title.id);
+ const top=node('div',undefined,'mini-set-top');
+ top.append(title,node('span',`${count} / ${set.cards.length}`,'mini-count'));
+ const grid=node('div',undefined,'mini-cards');
+ grid.append(...set.cards.map(id=>collectionCard(id,qty(id)>0)));
+ const footer=node('div',undefined,'mini-set-footer');
+ footer.append(node('p',collectionPayout(set),'mini-payout'));
+ if(set.claimed){
+  const stamp=node('p',I18n.text('✓ Награда получена','✓ Reward claimed'),'mini-stamp');
+  stamp.tabIndex=-1;footer.append(stamp);
+ }else if(ready)footer.append(claimButton(set,false));
+ else footer.append(node('p',I18n.text('Собери все карты набора, чтобы забрать награду.','Collect every card in this set to claim its reward.'),'mini-hint'));
+ panel.append(top,grid,footer);
+ return panel;
+}
+function setCover({set,count,ready}){
+ const box=node('div',undefined,'set-cover');box.dataset.collection=set.id;
+ const link=node('a');link.href='#'+collectionPane+'/'+set.id;
+ const preferred=covers[set.id]&&'WIT_'+covers[set.id];
+ const id=art.has(preferred)?preferred:set.cards.find(id=>art.has(id));
+ if(id){
+  const img=new Image();img.alt='';img.decoding='async';img.src=albumArtUrl(id);
+  img.onerror=()=>img.remove();link.append(img);
+ }
+ const progress=node('span',undefined,'collection-progress'),bar=node('span',undefined,'progress-bar'),fill=node('i');
+ fill.style.width=100*count/set.cards.length+'%';
+ bar.append(fill);progress.append(bar,node('span',`${count} / ${set.cards.length}`));
+ link.append(node('strong',I18n.text(set.ru,set.en)),progress);
+ if(set.claimed)link.append(node('span',I18n.text('✓ Получено','✓ Claimed'),'claimed-badge'));
+ box.append(link);
+ if(ready)box.append(claimButton(set,true));
+ return box;
+}
+function pageButton(label,page,description){
+ const b=node('button',label);b.type='button';
+ b.setAttribute('aria-label',description);
+ if(page===setPage)b.setAttribute('aria-current','page');
+ b.onclick=()=>{
+  if(setPage===page)return;
+  setPage=page;refreshSets();
+  $('setPages').querySelector('[aria-current]')?.focus({preventScroll:true});
+ };
+ return b;
+}
+function renderSetPage(items){
+ const query=$('setQuery').value.trim().toLowerCase(), searching=!$('setQuery').hidden;
+ const filtered=items.filter(({set,count,ready})=>{
+  if(searching)return !query||[set.ru,set.en,...set.cards.map(id=>cards.get(id)[1])].some(label=>label.toLowerCase().includes(query));
+  if(setFilter==='ready')return ready;
+  if(setFilter==='started')return count>0&&count<set.cards.length;
+  return true;
+ });
+ filtered.sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(a.set.claimed)-Number(b.set.claimed)||b.count/b.set.cards.length-a.count/a.set.cards.length);
+ const pages=Math.ceil(filtered.length/pageSize);
+ setPage=Math.max(1,Math.min(setPage,pages));
+ $('setTotal').textContent=items.length;
+ $('setReady').textContent=items.filter(item=>item.ready).length;
+ const list=$('collectionsList'),pager=$('setPages'),start=(setPage-1)*pageSize;
+ list.replaceChildren(...filtered.slice(start,start+pageSize).map(setCover));
+ const empty=searching?I18n.text('Ничего не найдено','No matches'):setFilter==='ready'?I18n.text('Пока нет наград для получения','No rewards to claim yet'):setFilter==='started'?I18n.text('Пока нет начатых наборов','No sets in progress'):I18n.text('Наборы пока недоступны','Sets unavailable');
+ if(!pages)list.append(node('p',empty));
+ $('collectionsSummary').textContent=pages?I18n.text(`Наборов: ${filtered.length}. Страница ${setPage} из ${pages}`,`${filtered.length} sets. Page ${setPage} of ${pages}`):empty;
+ pager.replaceChildren();pager.hidden=pages<2;
+ if(pages<2)return;
+ const prev=pageButton('‹',setPage-1,I18n.text('Предыдущая страница','Previous page'));
+ const next=pageButton('›',setPage+1,I18n.text('Следующая страница','Next page'));
+ prev.disabled=setPage===1;next.disabled=setPage===pages;
+ pager.append(prev);
+ for(let n=1;n<=pages;n++)pager.append(pageButton(n,n,I18n.text(`Страница ${n}`,`Page ${n}`)));
+ pager.append(next);
+}
 function renderCollections(blocked){
- const list=$('collectionsList'), sets=state?.collections??[];
- const has=id=>qty(id)>0;
- const key=JSON.stringify(sets.map(set=>[set.id,set.ru,set.en,set.influence,set.coins,set.claimed,set.cards.map(id=>[id,has(id),has(id)&&art.has(id)])]));
+ const sets=state?.collections??[], selected=setPath();
+ const key=JSON.stringify([selected,setFilter,setPage,$('setQuery').hidden,$('setQuery').value,
+  sets.map(set=>[set.id,set.ru,set.en,set.influence,set.coins,set.claimed,set.cards.map(id=>[id,qty(id)>0,art.has(id)])])]);
  if(key!==collectionRenderKey){
   collectionRenderKey=key;
-  let complete=0;
-  list.replaceChildren(...sets.map(set=>{
-   const count=set.cards.filter(has).length, ready=count===set.cards.length;
-   if(ready)complete++;
-   const panel=node('article',undefined,'mini-set');panel.dataset.collection=set.id;
-   const title=node('h2',I18n.text(set.ru,set.en));title.id=`mini-${set.id}`;
-   panel.setAttribute('aria-labelledby',title.id);
-   const top=node('div',undefined,'mini-set-top');
-   const progress=node('span',`${count} / ${set.cards.length}`,'mini-count');
-   progress.setAttribute('aria-label',I18n.text(`Собрано: ${count} из ${set.cards.length}`,`Collected: ${count} of ${set.cards.length}`));
-   top.append(title,progress);
-   const grid=node('div',undefined,'mini-cards');
-   grid.append(...set.cards.map(id=>collectionCard(id,has(id))));
-   const footer=node('div',undefined,'mini-set-footer');
-   footer.append(node('p',collectionPayout(set),'mini-payout'));
-   if(set.claimed){
-    const stamp=node('p',I18n.text('✓ Награда получена','✓ Reward claimed'),'mini-stamp');
-    stamp.tabIndex=-1;footer.append(stamp);
-   }else if(ready){
-    panel.classList.add('is-ready');
-    const claim=node('button',I18n.text('Забрать награду','Claim reward'),'primary mini-claim');claim.type='button';
-    claim.setAttribute('aria-label',I18n.text(`Забрать награду: ${set.ru}`,`Claim reward: ${set.en}`));
-    claim.onclick=()=>transact('claim-collection',0,1,{collection:set.id});
-    footer.append(claim);
-   }
-   panel.append(top,grid,footer);return panel;
-  }));
-  $('collectionsSummary').textContent=sets.length?I18n.text(`Подборок собрано: ${complete} из ${sets.length}`,`Sets complete: ${complete} of ${sets.length}`):I18n.text('Подборки пока недоступны.','Sets are not available yet.');
+  const items=sets.map(set=>{
+   const count=set.cards.filter(id=>qty(id)>0).length;
+   return {set,count,ready:!set.claimed&&count===set.cards.length};
+  });
+  const current=items.find(item=>item.set.id===selected);
+  $('setCatalog').hidden=!!current;
+  $('setBack').hidden=$('setDetail').hidden=!current;
+  $('setDetail').replaceChildren(...(current?[setPanel(current)]:[]));
+  if(!current)renderSetPage(items);
  }
- for(const claim of list.querySelectorAll('.mini-claim'))claim.disabled=blocked;
+ for(const claim of $(collectionPane).querySelectorAll('.mini-claim'))claim.disabled=blocked;
 }
+for(const button of $('setFilters').children)button.onclick=()=>{
+ setFilter=button.dataset.sets;setPage=1;
+ for(const b of $('setFilters').children)b.setAttribute('aria-pressed',String(b===button));
+ refreshSets();
+};
+$('setSearch').onclick=()=>{
+ const input=$('setQuery'),open=input.hidden;
+ $('setFilters').hidden=open;input.hidden=!open;
+ $('setSearch').setAttribute('aria-expanded',String(open));
+ $('setSearch').setAttribute('aria-label',open?I18n.text('Закрыть поиск','Close search'):I18n.text('Поиск','Search'));
+ $('setSearch').querySelector('svg').toggleAttribute('hidden',open);
+ $('setSearch').querySelector('span').hidden=!open;
+ input.value='';setPage=1;refreshSets();
+ if(open)input.focus();
+};
+$('setQuery').oninput=()=>{setPage=1;refreshSets();};
+$('setQuery').onkeydown=e=>{
+ if(e.key==='Escape'){$('setSearch').click();$('setSearch').focus();}
+ if(e.key==='Enter')e.target.blur();
+};
 function celebrateCollection(reward,op,fromNavigation,replayed){
  if(!reward||reward.id!==op.collection)return;
  const text=I18n.text('Награда получена: ','Reward claimed: ')+collectionPayout(reward);
  if(activePane!==collectionPane||targetPane()!==collectionPane||navigation!==fromNavigation){if(!replayed)say(text);return;}
  renderCollections(true);
- const panel=[...$('collectionsList').children].find(el=>el.dataset.collection===reward.id);
- if(!panel)return;
+ const panel=[...$(collectionPane).querySelectorAll('[data-collection]')].find(el=>el.dataset.collection===reward.id&&el.offsetWidth);
  $('collectionAnnouncement').textContent=text;
- panel.querySelector('.mini-stamp')?.focus({preventScroll:true});
- if(!motion.matches)panel.classList.add('mini-celebrate');
+ clearTimeout(announcementTimer);
+ announcementTimer=setTimeout(()=>{$('collectionAnnouncement').textContent='';},3200);
+ panel?.querySelector('.mini-stamp')?.focus({preventScroll:true});
+ if(panel&&!motion.matches)panel.classList.add('mini-celebrate');
+}
+function updateDrawControls(total,blocked){
+ const price=size=>Math.max(0,size-total);
+ for(const option of drawSize.options){
+  const cost=price(Number(option.value));
+  const label='×'+option.value;
+  const message=cost?`${cost} ${I18n.crowns(cost)}`:I18n.text('Без крон','No crowns');
+  const text=`${label} · ${message}`;
+  if(option.textContent!==text)option.textContent=text;
+  if(option.disabled!==(cost>state.coins))option.disabled=cost>state.coins;
+ }
+ // A change in balance can make a previously selected pack unaffordable.
+ if(drawSize.selectedOptions[0]?.disabled)drawSize.value='1';
+ const cost=price(Number(drawSize.value)),missing=cost-state.coins;
+ const note=missing>0?I18n.text(`Не хватает ${missing} ◉`,`Need ${missing} more ◉`)
+  :cost?`${cost} ${I18n.crowns(cost)}`
+  :total>state.freeSpins?I18n.text(`Доступно: ${total}`,`Available: ${total}`):'';
+ $('drawCost').textContent=note;
+ $('drawCost').hidden=!note;
+ $('drawAmount').textContent='×'+drawSize.value;
+ drawNow.disabled=blocked||missing>0;
+ drawSize.disabled=blocked||total+state.coins<1;
 }
 function refresh(){
  if(!state)return;
@@ -459,14 +569,7 @@ function refresh(){
  $('testSpins').textContent=I18n.text(`Тестовые крутки: ${spins}`,`Test spins: ${spins}`);
  if(testPanel)testPanel.hidden=!canGrantSpins;
  for(const b of grants)b.disabled=blocked||!canGrantSpins;
- for(const b of buttons){const size=Number(b.dataset.size),cost=Math.max(0,size-total),missing=cost-state.coins;
-  const available=I18n.text(`Доступно: ${total}`,`Available: ${total}`);
-  const note=missing>0?I18n.text(`Не хватает ${missing} ◉`,`Need ${missing} more ◉`):cost?`${cost} ◉`:available;
-  b.replaceChildren(node('b',size===1?I18n.text('Крутить','Spin'):`×${size}`));
-  if(cost)b.append(node('small',note));
-  else if(size===1&&total>left)b.append(node('small',available));
-  b.disabled=blocked||missing>0;
- }
+ updateDrawControls(total,blocked);
  $('clearCollection').disabled=blocked||!canGrantSpins||!Object.keys(state.owned).length;
  $('resetShuffle').disabled=blocked||!canGrantSpins||shuffleReadyAt<=clock();
  $('clearDust').disabled=blocked||!canGrantSpins||!state.dust;
@@ -486,6 +589,7 @@ const returnFromDetail=()=>{if(targetPane()==='detail')history.back();};
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 function targetPane(){
  const id=location.hash.slice(1);
+ if(setPath())return collectionPane;
  if(/^profile(?:\/[0-9a-f]{24})?$/.test(id))return 'profile';
  if(id==='detail')return history.state?.cardView?.stamp===pageStamp?'detail':'home';
  return panes.includes(id)&&(id!=='pack'||hasPack)?id:'home';
@@ -502,9 +606,10 @@ async function route(){
  const returning=activeDetail?.from===id?activeDetail:null;
  if(activePane!==id){
   stopScene?.();
+  if(activePane==='home'&&drawSize.value!=='1'){drawSize.value='1';refresh();}
   if(activePane===collectionPane){
    $('collectionAnnouncement').textContent='';
-   $('collectionsList').querySelectorAll('.mini-celebrate').forEach(panel=>panel.classList.remove('mini-celebrate'));
+   $(collectionPane).querySelectorAll('.mini-celebrate').forEach(panel=>panel.classList.remove('mini-celebrate'));
   }
  }
  if(id!=='tool-shuffle')hideShuffleReveal();
@@ -539,9 +644,9 @@ async function route(){
  SettingsUI.open(id);
  if(id==='pack'&&$('notice').querySelector('.notice-link'))say('');
  if(id==='home'&&!clearConfirm.open&&!dustConfirm.open)tg?.BackButton?.hide();else tg?.BackButton?.show();
- window.scrollTo({top:returning?.top??0,behavior:'instant'});
+ gameScroll.scrollTop=returning?.top??0;
  if(activeDetail)$('detailTitle').focus({preventScroll:true});
- if(!main.inert&&id===collectionPane&&!returning)$('collections-title').focus({preventScroll:true});
+ if(!main.inert&&id===collectionPane&&!returning)($('setTitle')||$('collections-title')).focus({preventScroll:true});
  if(!main.inert&&SettingsUI.screens.includes(id)&&!returning)$(`${id}-title`).focus({preventScroll:true});
  if(returning)detailTriggers(id,returning.id)[returning.index]?.focus({preventScroll:true});
 }
@@ -782,7 +887,7 @@ async function sync(){
  const version=operationVersion;
  syncing=true;
  try{const out=await api('state');if(version===operationVersion){accept(out);refresh();if(!$('album').hidden)album();}}
- catch(e){if(version===operationVersion&&e.status===401){state=null;canGrantSpins=false;if(testPanel)testPanel.hidden=true;for(const b of [...buttons,...testerButtons,$('break')])b.disabled=true;if(activePane===collectionPane)renderCollections(true);say(e.message);}}
+ catch(e){if(version===operationVersion&&e.status===401){state=null;canGrantSpins=false;if(testPanel)testPanel.hidden=true;for(const b of [drawNow,drawSize,...testerButtons,$('break')])b.disabled=true;if(activePane===collectionPane)renderCollections(true);say(e.message);}}
  finally{syncing=false;}
 }
 const huntActions=new Set(['take-contract','save-deck','start-hunt','strike','auto-hunt']);
@@ -836,9 +941,10 @@ async function transact(kind,size,quantity=1,params){
  }finally{busy=false;refresh();if(!$('album').hidden)album();}
  if(conflict)sync();
 }
-function sound(){ $('sound').textContent=DrawSound.enabled?I18n.text('Звук: вкл.','Sound: on'):I18n.text('Звук: выкл.','Sound: off');$('sound').setAttribute('aria-pressed',String(DrawSound.enabled)); }
+function sound(){ $('sound').setAttribute('aria-checked',String(DrawSound.enabled)); }
 $('sound').onclick=()=>{DrawSound.toggle();if(DrawSound.enabled)DrawSound.unlock();sound();};sound();
-for(const b of buttons)b.onclick=()=>transact('draw',Number(b.dataset.size));
+drawSize.onchange=refresh;
+drawNow.onclick=()=>transact('draw',Number(drawSize.value));
 for(const b of grants)b.onclick=()=>{if(canGrantSpins)transact('grant',Number(b.dataset.grant));};
 for(const [id,dialog,action] of [['clearCollection',clearConfirm,'clear-collection'],['clearDust',dustConfirm,'clear-dust']]){
  $(id).onclick=()=>{dialog.returnValue='';dialog.showModal();tg?.BackButton?.show();};
@@ -861,7 +967,7 @@ main.addEventListener('click',e=>{
 window.addEventListener('hashchange',route);window.addEventListener('focus',sync);
 setInterval(()=>{if(!busy)refresh();if((state?.freeNextAt&&clock()>=state.freeNextAt)||state?.board?.resetsAt<=clock()||seasonEndsAt<=clock())sync();},5000);
 $('detailBack').onclick=returnFromDetail;
-tg?.BackButton?.onClick(()=>{if(clearConfirm.open)clearConfirm.close('cancel');else if(dustConfirm.open)dustConfirm.close('cancel');else if($('deckPicker').open)$('deckPicker').close();else if(['hunt','glory'].includes(targetPane()))go('battle');else if(targetPane()===collectionPane)go('album');else if(targetPane()==='profile')go($('profileBack').hash.slice(1));else if(targetPane()==='detail')returnFromDetail();else if(SettingsUI.screens.slice(1).includes(targetPane()))go('settings');else go('home');});
+tg?.BackButton?.onClick(()=>{if(clearConfirm.open)clearConfirm.close('cancel');else if(dustConfirm.open)dustConfirm.close('cancel');else if($('deckPicker').open)$('deckPicker').close();else if(['hunt','glory'].includes(targetPane()))go('battle');else if(targetPane()===collectionPane)go(setPath()?collectionPane:'album');else if(targetPane()==='profile')go($('profileBack').hash.slice(1));else if(targetPane()==='detail')returnFromDetail();else if(SettingsUI.screens.slice(1).includes(targetPane()))go('settings');else go('home');});
 HuntUI.bind();
 SettingsUI.bind();
 
@@ -902,6 +1008,8 @@ async function firstScreenArt(){
  const {signal}=grimBoot;
  try{
   tg?.ready();tg?.expand();
+  // Keep drags inside the game instead of resizing the Telegram sheet.
+  if(tg?.isVersionAtLeast?.('7.7'))tg.disableVerticalSwipes?.();
   const artRequest=api('art',undefined,signal).catch(()=>null);
   const [session]=await Promise.all([api('session',local?{}:{initData:tg?.initData||''},signal),gameStyleReady(signal)]);
   if(signal.aborted)return;
