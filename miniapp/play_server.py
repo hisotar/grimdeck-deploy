@@ -528,7 +528,9 @@ class Play(Handler):
                 page=page.replace(b'<script defer src="https://telegram.org/js/telegram-web-app.js"></script>',b'').replace(b'data-mode="telegram"',b'data-mode="local"')
             return self.send(200,page,kind)
         art_cache = 'public, max-age=86400'
-        if re.fullmatch(r'/art/mobile/(?:(?:WIT_[CRELM][0-9]{2}|GrimDeck_card_back)\.webp|witcher-icon\.png)', path):
+        if path == '/cormorant.woff2':
+            return self.send(200, (WEB/'cormorant.woff2').read_bytes(), 'font/woff2', cache=art_cache)
+        if re.fullmatch(r'/art/mobile/(?:(?:WIT_[CRELM][0-9]{2}|GrimDeck_card_back|valley|wolf|wing)\.webp|witcher-icon\.png)', path):
             file = WEB/'art'/'mobile'/path.rsplit('/',1)[1]
             if file.is_file():
                 mime = 'image/png' if file.suffix == '.png' else 'image/webp'

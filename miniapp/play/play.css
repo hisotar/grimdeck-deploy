@@ -82,28 +82,11 @@
 @keyframes new-card-slide{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.new-card-label{animation:none}}
 
-/* The deck workshop shares the brass and leather of the draw table. */
-.deck-tools{margin:12px 0 10px;padding:8px;border:1px solid #5c4934;border-radius:10px;background:linear-gradient(150deg,#2c251b,#1c1c18 76%);box-shadow:inset 0 0 0 2px #151411}
-.deck-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.deck-tools-grid button{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;padding:8px;min-height:76px;background:linear-gradient(#382c20,#241e18);color:#dfc9a4;font:700 14px/1.15 Georgia,serif;overflow-wrap:anywhere;box-shadow:inset 0 0 0 2px #221a13,inset 0 0 0 3px #8b694148}
-.deck-tools-grid button span{font-size:22px;line-height:1;color:#d8af71}
-.deck-tool{text-align:center}
+/* Deck workshop */
 .deck-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--gold);text-decoration:none}
 .deck-tool .deck-back{justify-content:center;gap:12px;min-height:58px;width:min(100%,264px);margin:8px 0 12px;padding:8px 20px;border:1px solid #96714c;border-radius:8px;background:linear-gradient(#3c2e20,#241d17);box-shadow:inset 0 0 0 3px #211912,0 4px 9px #100d0a88;color:#f0d4a5;font:700 20px/1.1 Georgia,serif}
 .deck-arrow{display:block;flex:none;width:20px;height:20px}.deck-tool .deck-arrow{width:30px;height:30px}
 .deck-tool .deck-back:active{filter:brightness(.8)}
-.game-header{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:0 0 8px}
-.game-brand{display:flex;justify-content:space-between;align-items:center;gap:8px;letter-spacing:.08em}
-.game-brand button{min-height:44px;padding-inline:10px;font-size:12px;letter-spacing:normal}
-.wallet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;overflow:hidden;text-align:center;border:1px solid #806343;border-radius:9px;background:#694e33}
-.wallet div{padding:6px 3px;background:linear-gradient(155deg,#3a2a1c,#28211a)}
-.wallet div:first-child{background:linear-gradient(155deg,#4e3520,#322518)}
-.wallet dt{display:grid;place-items:center;margin-bottom:2px}
-.wallet-icon{display:block;width:28px;height:28px}
-.wallet-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.wallet dd{margin:0;color:#fff0d5;font-size:clamp(17px,5vw,23px);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.spin-panel{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:3px 8px;margin:9px 0;padding:7px 9px;border:1px solid #644e35;border-radius:7px;background:linear-gradient(115deg,#35291d,#24221b);box-shadow:inset 0 0 0 2px #211a1380;color:#d5c6ae;font-size:12px;font-variant-numeric:tabular-nums}
-.spin-panel b{color:#ecd1a7}.spin-panel small{font-size:inherit}
 .test-actions,.confirm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 button.danger{border-color:#92584c;background:#39241f;color:#ffd4c9}
 .deck-tool h1,#pack h1{margin:2px 0 12px}
@@ -111,8 +94,8 @@ button.danger{border-color:#92584c;background:#39241f;color:#ffd4c9}
 .shuffle-scene::before{content:'';position:absolute;inset:60% 24% 7%;background:radial-gradient(ellipse,#100c09c4,transparent 72%);pointer-events:none}
 .shuffle-stack,.shuffle-air{position:absolute;inset:0;display:grid;place-items:center;transform-style:preserve-3d}
 .shuffle-air{z-index:1;pointer-events:none}
-/* Slightly enlarge the 2:3 print to crop the black margins baked into the WebP. */
-.back,.stack,.shuffle-stack i,.shuffle-flying{background:#302821 url('/art/mobile/GrimDeck_card_back.webp') center / 106% auto no-repeat;background-origin:border-box;background-clip:border-box}
+
+.back,.stack,.shuffle-stack i,.shuffle-flying{background:#302821 url('/art/mobile/wolf.webp') center / 100% 100% no-repeat;background-origin:border-box;background-clip:border-box}
 .back.startup-back-fallback,.stack.startup-back-fallback,.shuffle-stack i.startup-back-fallback{background-image:radial-gradient(ellipse at center,#594437,transparent 67%),repeating-linear-gradient(45deg,#332a24 0 5px,#3d3129 6px 7px)}
 .shuffle-stack i,.shuffle-flying{
  position:absolute;width:96px;aspect-ratio:2 / 3;border:1px solid #b89258;border-radius:7px;
@@ -231,22 +214,6 @@ button.danger{border-color:#92584c;background:#39241f;color:#ffd4c9}
 .craft-item b{font:700 clamp(16px,5vw,21px)/1.1 Georgia,serif}
 @media(max-width:340px){.craft-row .craft-icon{width:30px;height:30px}.craft-recipe .craft-submit,.craft-quantity button{padding-inline:6px}}
 
-/* Engraved plaque and a frame sized to the draw, not the card face. */
-.deck-plaque{
- position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,auto);justify-content:center;align-items:center;gap:12px;
- padding:13px 27px;margin:0 0 10px;min-height:74px;border:1px solid #ae8150;border-radius:9px;
- background:radial-gradient(ellipse at 50% 0,#80512e 0,transparent 72%),repeating-linear-gradient(115deg,#ffffff05 0 1px,transparent 1px 4px),linear-gradient(#452e21,#211914);
- box-shadow:inset 0 0 0 2px #241811,inset 0 0 0 3px #a6774766,0 8px 25px #09080799,0 0 22px #c47d2e20;
-}
-.deck-plaque::before{content:'';position:absolute;inset:6px;border:1px solid #ba8b5459;border-radius:5px;pointer-events:none}
-.deck-plaque h1{color:#ffe1af;font-size:clamp(30px,9vw,40px);line-height:1.1;letter-spacing:.06em;text-shadow:0 2px 2px #110a06,0 0 16px #eba15f5e}
-.deck-emblem{width:39px;color:#e3b87b;filter:drop-shadow(0 2px 1px #140b07)}
-.deck-corner{position:absolute;width:17px;height:17px;top:4px;left:4px;border:1px solid #e6b775;border-radius:4px 0 2px 0;background:linear-gradient(135deg,#523322,#d2a169 35%,#715034 68%,#332117);clip-path:polygon(0 0,100% 0,100% 26%,26% 100%,0 100%)}
-.deck-corner::after{content:'';position:absolute;top:3px;left:3px;width:4px;height:4px;border-radius:50%;background:#ffda96;box-shadow:1px 1px 2px #2b1708}
-.deck-corner:nth-child(2){left:auto;right:4px;transform:scaleX(-1)}
-.deck-corner:nth-child(3){top:auto;left:auto;bottom:4px;right:4px;transform:scale(-1)}
-.deck-corner:nth-child(4){top:auto;bottom:4px;transform:scaleY(-1)}
-.draw-stage{border:1px solid #524333;border-radius:12px;background:radial-gradient(ellipse at 50% 52%,#4a3828,#25231d 65%,#1b1c19);box-shadow:inset 0 0 0 3px #17171385}
 .draw-stage[data-r]::before,.draw-stage[data-r]::after{border-radius:inherit}
 .draw-resumed .draw-stage[data-r]::before,.draw-resumed .new-card-label{animation:none}
 .draw-resumed .draw-stage[data-r]::after{display:none;animation:none}
@@ -269,48 +236,13 @@ button.danger{border-color:#92584c;background:#39241f;color:#ffd4c9}
 .card-view-actions button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;border-color:#947049;background:linear-gradient(#553b27,#34271d);color:#f7ddb3;font:700 17px Georgia,serif}
 .card-view-actions svg{flex:none;display:block}
 
-/* Bevel, lower lip and inset border distinguish both controls from the dock. */
-nav{gap:8px;padding:7px 2px max(9px,env(safe-area-inset-bottom));background:linear-gradient(#1a1b18f7,#121310);border-top-color:#76604a}
-nav a{
- display:flex;justify-content:center;align-items:center;gap:7px;min-width:0;padding:4px;
- border:1px solid #82705b;border-bottom-color:#5d4939;border-radius:7px;
- background:linear-gradient(#484039,#292621 49%,#25221e 50%,#302820);
- box-shadow:inset 0 1px #f8dfaf3d,inset 0 0 0 2px #171510aa,0 3px #100d0b,0 4px #75543577;
- color:#e5d3b9;font:700 clamp(14px,4.4vw,17px)/1 var(--display-font);letter-spacing:.03em;text-shadow:0 1px 2px #17100c;
-}
-nav a svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
-nav a[aria-current]{border-color:#cba06e;color:#ffe7bb;background:radial-gradient(ellipse at top,#a46e426b,transparent 80%),linear-gradient(#61452f,#35271d 56%,#493321);box-shadow:inset 0 1px #f8d49090,inset 0 0 0 2px #2e2017,0 3px #160e0b,0 4px #9e7549}
-nav a:active{transform:translateY(2px);box-shadow:inset 0 1px 4px #140c07,0 1px #100d0b}
 
-/* Castle stone, blackened iron and engraved silver. Reward colors remain distinct. */
-:root{
- --line:#3b3d3d;--gold:#c8b89c;--muted:#b0ada7;--steel-ink:#e4e0d7;--steel-edge:#51504c;
- --iron:linear-gradient(156deg,#222322,#191a19 45%,#121313);
- --bevel:linear-gradient(#292a28,#1e1f1e 48%,#171817 50%,#1c1d1c);
- --recess:inset 0 1px #e2d6c016,inset 0 0 0 3px #0c101675,0 4px 12px #090c1080;
- --stone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='384' height='292' viewBox='0 0 384 292'%3E%3Cpath d='M0 1h384M0 96h384M0 194h384M125 0v96m176 0V0M65 96v98m175-98v98m96-98v98M160 194v98m139-98v98M38 0l12 23-8 16 17 16 4 24 23 17m-27-41 18-4 18 10 8 20M261 96l-13 19 12 15-8 24 17 13-5 27m-12-40-17 10-20-3M106 194l12 17-6 20 15 13 7 25 24 23m-31-48-21 5-10 13-19 2M342 0l-11 18 9 17-6 19 12 21-9 21' fill='none' stroke='%23040505' stroke-width='3' stroke-opacity='.8'/%3E%3Cpath d='M0 3h384M0 98h384M0 196h384M127 3v93m176 0V3M67 98v96m175-96v96m96-96v96M162 196v96m139-96v96' fill='none' stroke='%23928c7e' stroke-opacity='.12'/%3E%3Cpath d='M15 41h15m147-11h33m-45 22h8m150 101h59M79 135h36m2 33h21m123 50h12m-81 35h48m-70-8h13M0 221h29m313 55h22' stroke='%2377818a' stroke-opacity='.12'/%3E%3C/svg%3E");
-}
-body{background:radial-gradient(ellipse at 50% 0,#8a796129,transparent 65%),var(--stone) top center / 384px 292px,#101111;color:var(--steel-ink)}
-:is(.deck-tools,.spin-panel,.craft-row,.shuffle-panel,.shuffle-result,.card-view-copy,.card-view-actions,dialog){border-color:var(--line);background:var(--iron);box-shadow:var(--recess)}
-:is(.spin-panel,.spin-panel b,.shuffle-panel h2,.shuffle-result,.card-view h1,.card-view-lore,.wallet dd){color:var(--steel-ink)}
-.game-header{border-color:var(--line)}
-.game-brand{color:#d5dbe2}
-.wallet{border-color:var(--steel-edge);background:#41403c;box-shadow:var(--recess)}
-.wallet div{background:var(--iron)}
-.wallet div:first-child{background:linear-gradient(145deg,#2b2a26,#1b1c1a)}
-button:not(.tile,.front,.primary,.danger),input,select,.deck-tool .deck-back,.card-view-actions button,nav a{background:var(--bevel);border-color:var(--steel-edge);color:var(--steel-ink);box-shadow:var(--recess)}
+/* Shared surface rules */
+:is(.craft-row,.shuffle-panel,.shuffle-result,.card-view-copy,.card-view-actions,dialog){border-color:var(--line);background:var(--iron);box-shadow:var(--recess)}
+:is(.shuffle-panel h2,.shuffle-result,.card-view h1,.card-view-lore){color:var(--steel-ink)}
+button:not(.tile,.front,.primary,.danger),input,select,.deck-tool .deck-back,.card-view-actions button{background:var(--bevel);border-color:var(--steel-edge);color:var(--steel-ink);box-shadow:var(--recess)}
 .primary{background:linear-gradient(#443a2c,#2c261c);color:#f1dfbc;border-color:#817055;box-shadow:inset 0 0 0 2px #493d2d3d,0 3px 5px #0a0c1099}
-.deck-tools-grid button span,.craft-row button:not(.primary){color:#d5dce4}
-.deck-tools-grid button{background:var(--bevel)}
-nav{background:linear-gradient(#1a1b19fa,#101110);border-color:var(--line)}
-nav a[aria-current],.craft-switch button[aria-pressed=true],.mastery-steps [aria-current]{border-color:#8c7b5c;color:#f0ddba;background:linear-gradient(#342e25,#211e19);box-shadow:inset 0 0 0 2px #252628,inset 0 0 0 3px #b3a18445,0 3px #111418}
-.deck-plaque{gap:5px;padding:6px 18px;border-color:#625d52;background:radial-gradient(ellipse at 30% 0,#76694e26,transparent 70%),var(--iron);box-shadow:var(--recess)}
-.deck-plaque::before{border-color:#6f685747}
-.deck-plaque h1{color:#e6dece;text-shadow:0 2px 3px #070707}
-/* The PNG has wide transparent margins; overlap that empty space, not the mark. */
-.deck-emblem{--emblem-size:clamp(86px,26vw,110px);width:var(--emblem-size);margin-inline:calc(var(--emblem-size) * -.27);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 4px #000)}
-.deck-corner{width:21px;height:21px;border-color:#7e786a;background:linear-gradient(135deg,#222321,#6d685b 36%,#3e3d36 65%,#181917)}
-.deck-corner::after{background:#a79a7a;box-shadow:1px 1px 2px #141411}
+.craft-switch button[aria-pressed=true],.mastery-steps [aria-current]{border-color:#8c7b5c;color:#f0ddba;background:linear-gradient(#342e25,#211e19);box-shadow:inset 0 0 0 2px #252628,inset 0 0 0 3px #b3a18445,0 3px #111418}
 .album-category-title,.card-view-stats,.craft-inventory{border-color:var(--line)}
 .album-category-title{color:var(--tone,var(--steel-ink))}
 .card-view-stats div,.shuffle-loot li{background:#181d22;color:var(--muted);border-color:var(--line)}
@@ -328,7 +260,7 @@ nav a[aria-current],.craft-switch button[aria-pressed=true],.mastery-steps [aria
 .craft-overlay{background:#080807db}
 .bench-tools{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(1px 2px 2px #140b06)}
 .craft-stack{position:absolute;z-index:1;top:50%;left:50%;width:46px;height:69px;margin:-34.5px 0 0 -23px;opacity:0}
-.craft-stack i{position:absolute;inset:0;border:1px solid #ad8759;border-radius:4px;background:#302821 url('/art/mobile/GrimDeck_card_back.webp') center / 106% auto no-repeat;box-shadow:0 2px 4px #22130a;transform:translate(-4px,3px) rotate(-12deg)}
+.craft-stack i{position:absolute;inset:0;border:1px solid #ad8759;border-radius:4px;background:#302821 url('/art/mobile/wolf.webp') center / 100% 100% no-repeat;box-shadow:0 2px 4px #22130a;transform:translate(-4px,3px) rotate(-12deg)}
 .craft-stack i:nth-child(2){transform:translate(3px,2px) rotate(8deg)}
 .craft-stack i:nth-child(3){transform:rotate(-2deg)}
 .bench-dust{width:5px;height:4px;margin:-2px 0 0 -2.5px;border-radius:50%;background:radial-gradient(ellipse at top,#fff0b1,#bf8550 78%);box-shadow:0 1px 2px #3a1f11}
@@ -419,19 +351,13 @@ nav a[aria-current],.craft-switch button[aria-pressed=true],.mastery-steps [aria
 #deckPicker{width:min(460px,calc(100% - 28px));max-height:82dvh}#deckChoices{display:grid;gap:6px;margin-top:10px}
 #deckChoices button{display:flex;align-items:center;gap:10px;text-align:left;min-height:42px}
 #deckChoices .media{min-height:34px;width:25px;height:37px;flex:none}
-nav a span{white-space:nowrap;letter-spacing:0}
-@media(max-width:430px){nav{gap:5px}nav a{flex-direction:column;gap:3px;font-size:13px;padding-inline:2px}nav a svg{width:15px;height:15px}}
 @media(prefers-reduced-motion:reduce){#questToast.shown,.hunt-impact{animation:none}}
 
 /* The season ledger: graphite plates with enamel and silver fittings. */
-.wallet{grid-template-columns:repeat(4,minmax(0,1fr))}
-.wallet div:last-child{background:linear-gradient(148deg,#312638,#1c1920)}
 #influence{color:#e7d2ff}
-.header-actions{display:flex;align-items:center;gap:8px;min-width:0}
 .game-symbols{position:absolute;overflow:hidden}
 .profile-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;color:#eee2ce;text-decoration:none;padding:4px 6px}
 .profile-link .deck-arrow{transform:scaleX(-1);width:24px;height:24px}
-.header-actions .profile-link{font-size:.8rem}
 .season-profile-link{width:100%;min-height:50px;border:1px solid #897459;border-radius:7px;background:#332c24;font-weight:700;font-size:1rem}
 .season-profile-link .deck-arrow{width:28px;height:28px}
 .profile-link:focus-visible,.season-view a:focus-visible{outline:2px solid #ead1a3;outline-offset:3px}
@@ -505,8 +431,6 @@ nav a span{white-space:nowrap;letter-spacing:0}
 .season-face img:not(.avatar-medallion)[src^="https://"]{object-position:center}
 
 /* Settings follow the same graphite surfaces and engraved controls as the deck. */
-.game-brand .header-actions button{white-space:nowrap;padding-inline:8px}
-.game-brand > b{white-space:nowrap}
 .settings-view{--settings-edge:#565149;--settings-accent:#e3c89a;text-align:left}
 .settings-view h1{font-size:clamp(1.55rem,7vw,2rem);overflow-wrap:anywhere}
 .settings-view .settings-back{width:auto;min-width:min(100%,156px);min-height:48px;margin-bottom:16px;padding-inline:12px}
@@ -547,7 +471,6 @@ html[data-motion=off] :is(main,dialog),html[data-motion=off] :is(main,dialog) *,
 .setting-sigil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
 /* Mini-collections: engraved set panels, iron silhouettes and gold claim seal. */
-.deck-tools-grid .mini-launch{grid-column:1/-1;grid-auto-flow:column;align-items:center;justify-content:center;gap:9px;min-height:51px}
 .mini-intro{margin:5px 0 12px;color:var(--muted)}
 .mini-summary{margin:0 0 12px;color:#ead5ad;font-weight:700}
 .mini-list{display:grid;gap:14px}
@@ -580,3 +503,257 @@ html[data-motion=off] :is(main,dialog),html[data-motion=off] :is(main,dialog) *,
 @keyframes mini-seal{0%{box-shadow:0 0 0 #ebbf65}30%{box-shadow:0 0 23px #ebbf6599}100%{box-shadow:var(--recess)}}
 @keyframes mini-shine{0%{transform:translateX(-110%);opacity:0}25%{opacity:.95}100%{transform:translateX(110%);opacity:0}}
 @keyframes mini-stamp{0%{opacity:0;transform:translateY(5px) scale(.92)}60%{opacity:1;transform:translateY(0) scale(1.03)}100%{transform:none}}
+
+/* Moonlit keep — shared canvas, type and controls. */
+@font-face{font-family:Cormorant;src:url('/cormorant.woff2') format('woff2');font-weight:600;font-display:swap}
+:root{
+ --serif:Cormorant,Georgia,"Times New Roman",serif;
+ --display-font:var(--serif);
+ --gold:#e7bf77;--ink:#fbefdd;--muted:#c3c2bd;--line:#b2946159;
+ --steel-edge:#ab905c87;--steel-ink:var(--ink);
+ --iron:linear-gradient(120deg,#18232beb,#0d151bef 80%);
+ --bevel:linear-gradient(#253038,#121c23);
+ --recess:0 4px 10px #02070b47;
+ --dock:clamp(60px,9dvh,78px);
+ --hud:clamp(50px,6.7dvh,64px);
+ --safe:env(safe-area-inset-top,0px);--foot:env(safe-area-inset-bottom,0px);
+ --screen:min(100vw,520px);--pad:clamp(12px,4vw,22px);
+ --cut:polygon(0 10px,10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px));
+}
+html,body{background:#070d11;color:var(--ink);scroll-padding-bottom:calc(var(--dock) + var(--foot) + 10px)}
+body::before{
+ content:"";pointer-events:none;position:fixed;inset:var(--safe) 0 0;width:var(--screen);margin:auto;
+ background:linear-gradient(#05090e1c,#090f15b0 18%,#080f15ec 38%,#080e13e8),url(/art/mobile/valley.webp) center top/100% 100%;
+}
+body[data-pane=home]::before{background:linear-gradient(transparent 52%,#060b10aa 81%,#080e13 99%),url(/art/mobile/valley.webp) center top/100% 100%}
+main{position:relative;max-width:520px;padding:var(--safe) var(--pad) calc(var(--dock) + var(--foot) + 12px)}
+main.viewing-card{padding-bottom:0}
+main>section{min-width:0}
+svg{vertical-align:middle}
+button,a,summary{touch-action:manipulation}
+button:active:not(:disabled),a:active{filter:brightness(1.2)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,strong{font-weight:600}
+h1{font-size:clamp(32px,9vw,46px);text-align:center;line-height:1.06;letter-spacing:0;text-shadow:0 2px 5px #000}
+h2{letter-spacing:.01em}
+:is(button.primary,button.mini-claim){color:#fff2db;background:linear-gradient(165deg,#9b2924,#550d10 82%);border-color:#c29960;box-shadow:inset 0 0 0 2px #330709b8;font:600 19px/1.1 var(--serif)}
+#localMode{text-align:center;color:var(--muted);font-size:12px}
+#notice:empty{display:none}
+#notice:not(:empty){background:#0b131af2;border:1px solid var(--line);text-align:center;padding:7px;color:var(--ink)}
+dialog{background:#0e171e;border-color:var(--gold);padding:16px}
+dialog::backdrop{background:#01060bc9}
+dialog h2{font-size:26px}
+.game-header{
+ position:relative;z-index:5;height:var(--hud);flex-shrink:0;margin-inline:calc(-1 * var(--pad));padding:0 12px;
+ display:grid;grid-template-columns:44px 1fr 44px;gap:6px;border:0;color:var(--ink);
+ background:linear-gradient(#090e13f7,#0b131acf 70%,transparent);
+}
+.wolf-profile{justify-self:center;width:44px;height:44px;border:1.5px solid #deb980;border-radius:50%;background:#0b1016 url(/art/mobile/wolf.webp) center 46%/142% auto;box-shadow:0 1px 6px #0008}
+#openSettings{padding:8px;color:#f2dfbd;background:transparent;border:0;box-shadow:none}
+:is(#openSettings,.refill,.quick-links,.album-filter,nav) svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.45}
+.purse{min-width:0}
+.purse summary{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;min-height:44px;cursor:pointer;list-style:none;font:600 clamp(18px,5.15vw,24px)/1.1 var(--serif);font-variant-numeric:lining-nums}
+.purse summary::-webkit-details-marker{display:none}
+.purse summary>span{display:flex;align-items:center;justify-content:center;gap:5px;border-left:1px solid var(--line);min-width:0}
+.purse summary>span>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.purse svg{width:clamp(21px,6.3vw,30px);flex:none}
+.purse .disclosure{width:10px;color:var(--gold);margin-right:4px}
+.purse[open] .disclosure{transform:rotate(180deg)}
+.balance{position:absolute;top:96%;left:50%;transform:translateX(-50%);background:#0c161ffb;width:74%;padding:7px 16px;border:1px solid #b39563;box-shadow:0 10px 30px #000b;margin:0}
+.balance div{display:flex;justify-content:space-between;padding:8px 0}
+.balance div+div{border-top:1px solid var(--line)}
+.balance dd{margin:0;color:var(--gold)}
+nav{
+ position:fixed;inset:auto 0 0;z-index:10;display:grid;grid-template-columns:1fr 1.32fr .85fr 1fr .83fr;gap:0;
+ width:var(--screen);height:calc(var(--dock) + var(--foot));margin:auto;padding:2px 5px var(--foot);
+ background:linear-gradient(180deg,#0c1319fa,#060b0f);border:0;box-shadow:0 -8px 25px #05090d44;
+}
+nav::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,#75543050,#eac887,#75543050)}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#f2e5cf;font:600 clamp(14px,4.15vw,18px)/1 var(--serif)}
+nav a svg{width:clamp(24px,7.2vw,34px);height:auto;stroke-width:1.3}
+nav a[aria-current]{background:radial-gradient(ellipse,#eb9d1826,transparent 70%);color:#ffdb7e;text-shadow:0 0 12px #eeb15185}
+nav [aria-current] svg{filter:drop-shadow(0 0 5px #efb03c8f)}
+
+/* A single interactive draw card in front of two stationary card backs. */
+.home-scene{
+ display:flex;flex-direction:column;align-items:center;
+ min-height:max(442px,calc(100dvh - var(--safe) - var(--foot) - var(--hud) - var(--dock)));
+}
+.wordmark{text-align:center;margin-top:clamp(62px,13.7dvh,164px);text-shadow:0 2px 6px #03070d}
+.wordmark h1{font:600 min(14.6vw,7.4dvh,75px)/1 var(--serif);letter-spacing:-.026em;white-space:nowrap}
+.wordmark span{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:14px;color:var(--gold);text-transform:uppercase;font:600 clamp(13px,1.95dvh,20px)/1.2 var(--serif);letter-spacing:.32em;text-indent:.32em}
+.wordmark span::before,.wordmark span::after{content:'';height:1px;width:14%;background:linear-gradient(90deg,transparent,var(--gold))}
+.wordmark span::after{transform:rotate(180deg)}
+.draw-stage{background:none;border:none;box-shadow:none}
+#stage{
+ --card-width:min(42vw,19.6dvh,224px);--card-height:calc(var(--card-width) * 1.5);
+ flex:1 0 auto;height:calc(var(--card-height) + 60px);width:100%;margin:0;overflow:visible;
+}
+#stage .wing,#stage .stack{
+ position:absolute;width:var(--card-width);height:var(--card-height);pointer-events:none;
+ background:#10161b url(/art/mobile/wing.webp) center/100% 100%;border-radius:6% / 4%;border:none;
+ transform:translate(-53%,3%) rotate(-12deg) scale(.88);box-shadow:0 7px 24px #000b;filter:brightness(.78)
+}
+#stage .stack{transform:translate(53%,3%) rotate(12deg) scale(.88)}
+.back{border:0;border-radius:6% / 4%;box-shadow:0 5px 18px #03060ac2}
+#stage .draw-result{top:calc(50% + var(--card-height) / 2 + 6px);z-index:4}
+.spin-line,.refill,.quick-links{flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.spin-line{order:1;gap:13px;margin-bottom:clamp(8px,1.45dvh,15px)}
+.spin-line::before,.spin-line::after{content:'';width:6px;height:6px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe3a4,#a97432)}
+.spin-line b{font:600 clamp(17px,2.5dvh,24px)/1.1 var(--serif);font-variant-numeric:lining-nums}
+.home-scene>.actions{order:2;width:100%;grid-template-columns:3.1fr 1fr 1fr;gap:clamp(7px,2.3vw,14px)}
+.home-scene .actions button{
+ position:relative;isolation:isolate;clip-path:var(--cut);border:0;border-radius:0;box-shadow:none;min-height:clamp(52px,7.2dvh,70px);padding:4px;
+ color:var(--ink);background:linear-gradient(150deg,#89613a,#ffe2a5 32%,#7f562a 60%,#dfb77c 90%);text-shadow:0 2px 2px #07090c;
+}
+.home-scene .actions button::before,.home-scene .actions button::after{content:'';position:absolute;inset:1.5px;background:#191411;clip-path:var(--cut);z-index:-1}
+.home-scene .actions button::after{inset:3px;background:linear-gradient(135deg,#20272b,#0b1014)}
+.home-scene .actions .primary::after{background:radial-gradient(ellipse at 35% 15%,#b0272177,transparent 80%),linear-gradient(133deg,#7b1612,#480809);box-shadow:inset 0 0 12px #1f0303}
+.home-scene .actions b{font:600 clamp(21px,3.3dvh,30px)/1 var(--serif);font-variant-numeric:lining-nums}
+.home-scene .actions .primary b{font-size:clamp(25px,3.85dvh,38px)}
+.home-scene .actions small{margin-top:2px;font:500 clamp(9px,2.5vw,12px)/1.1 system-ui;color:#efd5ab;letter-spacing:0}
+.refill{order:3;gap:7px;margin:clamp(7px,1.5dvh,17px) 0 0;font:600 clamp(14px,2.05dvh,20px)/1.2 var(--serif);font-variant-numeric:lining-nums;color:#e1d7c8}
+.refill svg,.quick-links svg{width:18px;color:var(--gold)}
+.quick-links{order:5;gap:clamp(12px,5vw,32px);margin:0 0 4px}
+.quick-links a{min-height:44px;display:flex;align-items:center;gap:7px;color:var(--gold);font:600 clamp(16px,2.05dvh,19px)/1.1 var(--serif);text-decoration:none}
+#drawBoost{order:4;margin:4px 0}
+#home>details{border-top:1px solid var(--line);padding-top:4px}
+#home summary{color:var(--gold);font:600 20px var(--serif)}
+@media(max-height:710px){
+ .wordmark{margin-top:10dvh}
+ .wordmark span{letter-spacing:.21em}
+ #stage{height:calc(var(--card-height) + 48px)}
+ #stage{--card-width:min(37vw,17dvh)}
+ .refill{margin-top:7px}
+ .quick-links{margin-bottom:0}
+}
+
+/* Secondary screens share the same horizon, tabs and chapter headings. */
+.deck-tool{text-align:center}
+.deck-tool>.deck-back,#pack .deck-back{
+ display:flex;justify-content:flex-start;gap:6px;padding:0 6px;width:max-content;min-width:0;max-width:100%;
+ margin:5px 0;min-height:44px;border:none;box-shadow:none;background:radial-gradient(ellipse,#050a0ee6,transparent 75%);
+ color:var(--ink);text-shadow:0 1px 4px black;font:600 18px var(--serif)
+}
+.deck-back .deck-arrow{width:21px;height:21px}
+.deck-tool>h1,#pack h1,.season-hero h1,#album h1{font:600 clamp(32px,9vw,46px)/1.08 var(--serif);margin:8px 0 16px}
+#battle>h1,#album h1{margin-top:clamp(40px,7.5dvh,88px)}
+body:not([data-pane=home])::before{background-size:100% 100%,100% min(84dvh,820px);background-repeat:no-repeat}
+#albumProgress{
+ display:block;margin:auto;width:76%;height:10px;accent-color:var(--gold);
+ appearance:none;border:1px solid #c79b58;border-radius:2px;background:#0a121a
+}
+#albumProgress::-webkit-progress-bar{background:#0a121a}
+#albumProgress::-webkit-progress-value{background:linear-gradient(#ffe6aa,#c4903a)}
+#albumProgress::-moz-progress-bar{background:var(--gold)}
+#albumCount{margin:4px 0;color:var(--gold);font:600 18px/1.2 var(--serif);text-align:center;font-variant-numeric:lining-nums}
+.album-controls,.album-tabs{display:flex;align-items:center}
+.album-tabs{flex:1}
+.album-tabs a,.craft-switch button[aria-pressed]{
+ flex:1;position:relative;display:grid;place-content:center;min-height:46px;border:0;border-radius:0;border-bottom:1px solid var(--line);
+ background:none;box-shadow:none;color:#dbd3c6;font:600 21px/1 var(--serif);text-decoration:none;
+}
+.album-tabs a[aria-current],.craft-switch button[aria-pressed=true]{
+ color:#ffda7f;border-bottom-color:var(--gold);background:linear-gradient(transparent,#eea74710);text-shadow:0 0 14px #efb04566
+}
+:is(.album-tabs a[aria-current],.craft-switch button[aria-pressed=true])::after{
+ position:absolute;content:"";left:50%;bottom:-4px;transform:rotate(45deg);width:6px;height:6px;background:#0f171e;border:1px solid #ffde8e;box-shadow:0 0 8px #e6a940
+}
+.album-filter{position:relative;width:50px;height:46px;display:grid;place-items:center;color:var(--muted)}
+.album-filter svg{width:25px}
+.album-filter select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.album-filter:focus-within{outline:1px solid var(--gold)}
+.album-filter:has(option:checked:not([value=""])){color:#ffda7f}
+.album-start{display:block;margin:22px 0 0;padding:12px;text-align:center;color:var(--gold);border:1px solid var(--line);text-decoration:none;font:600 19px var(--serif)}
+.album-category-title{align-items:center;gap:9px;font-size:21px;margin:0 0 8px;padding:0;line-height:1.24;border:none}
+.album-category-title::before{content:'';width:10px;height:10px;transform:rotate(45deg);margin-left:3px;background:conic-gradient(#fafafa,var(--tone),#ffffff66,var(--tone),#fff);box-shadow:0 0 8px -2px var(--tone)}
+.album-category-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--tone),transparent);opacity:.42}
+.album-category-count{order:1;color:var(--ink);font:600 17px var(--serif);font-variant-numeric:lining-nums}
+[data-r=C]{--tone:#d3d7d7}[data-r=R]{--tone:#89c5ff}[data-r=E]{--tone:#d2a1fa}[data-r=L]{--tone:#ffce68}[data-r=M]{--tone:#fc8585}
+.grid{gap:clamp(6px,2.2vw,11px)}
+.tile{position:relative;box-shadow:0 3px 10px #0009,0 0 8px -5px var(--tone)}
+.tarot-title,.front .tarot-title{
+ inset:auto 0 0;border:none;border-radius:0;background:linear-gradient(transparent,#050709e8 58%);box-shadow:none;
+ color:var(--ink);text-shadow:0 1px 3px black;letter-spacing:0;
+ padding:22% 4px 8%;font:600 clamp(13px,3.65vw,19px)/1.02 var(--serif)
+}
+.front .tarot-title{font-size:clamp(17px,4.6vw,24px)}
+.tarot-title::before,.tarot-title::after{display:none}
+.card-portrait .media{background:linear-gradient(#0e171f75,#03080fa6),url(/art/mobile/wing.webp) center/cover}
+.card-portrait .media:has(img){background:#0b141a}
+.copies{position:absolute;z-index:2;top:3px;right:3px;background:#090f15ed;color:#ffe9bd;border:1px solid #ae905e;padding:1px 6px;border-radius:3px;font:600 14px var(--serif);font-variant-numeric:lining-nums}
+.card-view{padding-top:12px}
+.card-view-art,.card-view-actions{border:0;box-shadow:none;padding:0;background:none}
+.card-view-art .card-portrait{border:1px solid var(--card-accent);box-shadow:0 0 23px -9px var(--card-accent)}
+.card-view-copy{border-color:var(--line)}
+.card-view h1{font-size:clamp(26px,8vw,38px)}
+.card-view-lore{line-height:1.45}
+.card-view-stats div{font-size:13px}
+.mini-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mini-card-name{font:600 clamp(12px,3.4vw,16px)/1.1 var(--serif)}
+.mini-card.is-owned{background:#0f1922}
+.is-missing .mini-card-art::after{background:linear-gradient(#0d161e66,#090f13a6),url(/art/mobile/wing.webp) center/cover}
+.mini-count,.mini-card.is-missing{background:#0e171e}
+#pack .draw-stage{--card-width:min(52vw,29dvh,224px)}
+
+/* Workshop, hunts and notice board. */
+.craft-hint,.hunt-note,.shuffle-info{font-size:13px;color:var(--muted)}
+.craft-recipe strong,.shuffle-panel h2{font-size:19px}
+.craft-recipe .craft-material{font-size:12px}
+.craft-quantity input[type=range]{accent-color:var(--gold)}
+.craft-recipe .craft-submit{font-size:17px}
+.craft-row{border-radius:6px}
+.shuffle-scene{background:radial-gradient(ellipse,#66809642,transparent 70%);height:clamp(244px,40dvh,330px);border:0;box-shadow:none}
+.shuffle-button{min-height:50px;width:100%}
+.shuffle-result,.shuffle-panel{text-align:left}
+.mastery-steps [aria-current]{color:var(--gold);background:#cc923117}
+.quest-posting,.quest-board,.quest-plaque{padding:0;background:none;box-shadow:none;border:none}
+.quest-plaque{display:none}
+.quest-board{gap:10px}
+.quest-paper,.quest-paper:nth-child(even){
+ text-align:left;transform:none;filter:none;border:1px solid var(--line);border-radius:6px;background:var(--iron);color:var(--ink);padding:14px
+}
+.quest-paper::before,.quest-paper::after{display:none}
+.quest-paper small,.quest-paper .hunt-stars,.quest-pay{color:var(--gold)}
+.quest-paper .hunt-star-etch{stroke:#331504}
+.quest-paper h2{color:var(--ink);font-size:23px;border-color:var(--line)}
+.quest-contract button{width:100%;font:600 18px var(--serif)}
+.quest-complete small:last-child{color:var(--green)}
+#questToast.shown{background:#121c24;color:var(--ink);box-shadow:0 3px 12px #000b}
+.hunt-link,.battle-contract,.battle-table{background:var(--iron);border-color:var(--line)}
+.battle-table{border-width:1px;padding:8px}
+.battle-band{--cloth:#172734;--trim:#a9c9e3}
+.battle-band+.battle-band{--cloth:#351a1c;--trim:#f3c69b;margin-top:8px}
+.battle-band h2{font-size:16px;letter-spacing:.02em}
+.battle-table button.battle-slot{background:linear-gradient(#080f1580,#05090dd4);box-shadow:none}
+.battle-table .battle-slot.counter-target{border-color:#d98071;box-shadow:inset 0 0 11px #e3615555}
+.hunt-actions button,.hunt-link{font:600 18px/1.15 var(--serif)}
+.hunt-portrait{background:radial-gradient(ellipse,#2b455b66,transparent)}
+.hunt-portrait h2{font-size:24px}
+
+/* Season ledger, portraits and settings. */
+.season-view{--ledger-line:var(--line);--ledger-muted:#c6c6c2;--ledger-accent:var(--gold)}
+.season-hero{background:none;border:0;box-shadow:none;padding:0}
+.season-period,.season-panel,.season-row,.profile-stats div,.settings-menu a,.settings-guide li,.history-entry{
+ border-color:var(--line);background:var(--iron);box-shadow:none;border-radius:6px
+}
+#topMonth{font:600 24px var(--serif)}
+.season-identity b,.season-profile-link,.settings-menu b,.season-panel h2,.settings-guide h2,.history-entry summary strong{font:600 19px/1.12 var(--serif)}
+.season-score{font-size:17px}
+.season-profile-link,.setting-sigil{background:#101a22;color:var(--gold);border-color:var(--line)}
+#profilePortrait button{padding:0;background:none;border:none;box-shadow:none}
+.season-face img.avatar-medallion{object-fit:cover;transform:scale(2.6)}
+#profileEditor button:not(.cosmetic-tile),.rename-button{font:600 17px/1.1 var(--serif)}
+.settings-view{--settings-edge:var(--line);--settings-accent:var(--gold);text-align:left}
+.settings-view h1{text-align:center}
+.settings-menu a,.settings-guide li{min-height:53px}
+.setting-sigil{border:0;background:none}
+#sound{margin:0 0 8px;font:600 18px var(--serif)}
+#sound[aria-pressed=true]{color:var(--gold)}
+.settings-options button[aria-pressed=true]{color:#ffda7f;border-color:var(--gold);background:#382421}
+@media(max-width:355px){
+ .home-scene .actions{grid-template-columns:2.35fr 1fr 1fr}
+ .mini-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .craft-recipe strong{font-size:16px}
+ .craft-recipe .craft-material{font-size:11px}
+}

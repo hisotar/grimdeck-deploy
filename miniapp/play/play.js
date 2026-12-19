@@ -9,7 +9,6 @@ const grants=[...document.querySelectorAll('[data-grant]')];
 const testPanel=$('testPanel'), clearConfirm=$('clearConfirm');
 const dustConfirm=$('dustConfirm');
 const testerButtons=[...grants,$('clearCollection'),$('resetShuffle'),$('clearDust'),$('renewBoard'),$('grantAllCards')];
-const toolButtons=[...document.querySelectorAll('[data-tool]')];
 const local=document.body.dataset.mode==='local';
 const tg=local?null:window.Telegram?.WebApp;
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,9 +16,9 @@ const motion={get matches(){return systemMotion.matches||SettingsUI.noMotion();}
 const frameUrl='/art/card-frame.webp';
 async function waitForFrame(image){
  // Decode the actual layer that will rotate. A decorative asset must not strand a draw.
- if(!image.decode)return;
+ if(!image?.decode)return;
  let timer;
- try{await Promise.race([image.decode().catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,1800);})]);}
+ try{await Promise.race([image.decode().catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,350);})]);}
  finally{clearTimeout(timer);}
 }
 let state, shuffleReadyAt=0, offset=0, busy=false, pending=null, art=new Set(), key, syncing=false, canGrantSpins=false;
@@ -78,9 +77,11 @@ function media(id,locked=false,eager=false,preview=false){
 function cardPortrait(id,eager=false,preview=false){
  const portrait=node('span',undefined,'card-portrait');
  portrait.dataset.r=id[4];
+ portrait.append(media(id,false,eager,preview));
+ if(art.has(id))return portrait;
  const frame=node('img',undefined,'card-frame');
  frame.alt='';frame.loading=eager?'eager':'lazy';frame.onerror=()=>frame.remove();frame.src=frameUrl;
- portrait.append(media(id,false,eager,preview),frame);
+ portrait.append(frame);
  return portrait;
 }
 function renderDetail(id){
@@ -132,28 +133,49 @@ function warmAlbum(){
   albumWarm.set(id,img);void img.decode().catch(()=>{});
  }
 }
+const raritySelect=$('filterRarity');
+for(const [value,label] of rarityGroups)raritySelect.add(new Option(label,value));
+raritySelect.onchange=album;
 let albumKey;
 function album(){
  if(!state)return;
  const collected=catalog.filter(([id])=>qty(id)>0);
- const key=collected.map(([id])=>art.has(id)?`${id}+`:id).join(',');
+ const filter=raritySelect.value;
+ const key=filter+collected.map(([id])=>`${id}:${qty(id)}:${art.has(id)}`).join(',');
  // Keep the existing image nodes and their loaded artwork on return from detail.
  if(key===albumKey)return;
  let tiles=0;
- const sections=rarityGroups.map(([r,name])=>{
+ $('albumProgress').max=catalog.length;
+ $('albumProgress').value=collected.length;
+ $('albumCount').textContent=`${collected.length} / ${catalog.length}`;
+ const sections=rarityGroups.filter(([r])=>!filter||filter===r).map(([r,name])=>{
   const all=catalog.filter(([id])=>id[4]===r);
   const owned=collected.filter(([id])=>id[4]===r);
   const section=node('section',undefined,'album-category');
   const header=node('h2',undefined,'album-category-title');
+  header.dataset.r=r;
   header.append(node('span',name),node('span',`${owned.length} / ${all.length}`,'album-category-count'));
   section.append(header);
   if(owned.length){
    const grid=node('div',undefined,'grid');
-   grid.append(...owned.map(([id])=>tile(id,tiles++<albumWarmLimit,true)));
+   grid.append(...owned.map(([id])=>{
+    const card=tile(id,tiles++<albumWarmLimit,true);
+    if(qty(id)>1){
+     const count='×'+qty(id);
+     card.append(node('span',count,'copies'));
+     card.setAttribute('aria-label',card.getAttribute('aria-label')+' '+count);
+    }
+    return card;
+   }));
    section.append(grid);
   }
   return section;
  });
+ if(!collected.length&&!filter){
+  const start=node('a',I18n.text('Открыть первую карту','Draw your first card'),'album-start');
+  start.href='#home';
+  sections.unshift(start);
+ }
  $('albumGrid').replaceChildren(...sections);
  albumKey=key;
 }
@@ -201,7 +223,7 @@ const spinLabel=n=>I18n.text(`${n} ${plural(n,'крутка','крутки','к�
 const craftTitle=(recipe,n=1)=>recipe.boost?`${boostInfo[recipe.boost][0]}${n>1?` ×${n}`:''}`:`+${spinLabel(recipe.spins*n)}`;
 function materialIcon(kind){
  if(kind==='dust'){
-  const icon=$('dust').previousElementSibling.querySelector('svg').cloneNode(true);
+  const icon=$('dustIcon').cloneNode(true);icon.removeAttribute('id');
   icon.setAttribute('class','craft-material-icon');return icon;
  }
  const icon=document.createElementNS(svgNS,'svg'), path=document.createElementNS(svgNS,'path');
@@ -427,9 +449,12 @@ function refresh(){
  if(!state)return;
  const left=state.freeSpins, spins=state.spins??0, rewardSpins=state.rewardSpins??0, blocked=busy||!!pending;
  const total=left+spins+rewardSpins;
- $('totalSpins').textContent=total;$('coins').textContent=state.coins;$('dust').textContent=state.dust;$('influence').textContent=state.influence??0;
+ $('totalSpins').textContent=total;
+ $('influence').textContent=state.influence??0;
+ $('coins').textContent=$('walletCoins').textContent=state.coins.toLocaleString(I18n.locale);
+ $('dust').textContent=$('walletDust').textContent=state.dust.toLocaleString(I18n.locale);
  const freeMinutes=Math.ceil(Math.max(0,state.freeNextAt-clock())/60);
- $('free').textContent=I18n.text(`Бесплатные: ${left} из 5`,`Free spins: ${left} of 5`);
+ $('free').textContent=I18n.text(`Бесплатные крутки: ${left} / 5`,`Free spins: ${left} / 5`);
  $('freeTimer').textContent=left===5?I18n.text('Запас полный · +1 каждые 3 часа','Full · +1 every 3 hours'):freeMinutes?I18n.text(`Следующая через ${Math.floor(freeMinutes/60)} ч ${freeMinutes%60} мин`,`Next in ${Math.floor(freeMinutes/60)}h ${freeMinutes%60}m`):I18n.text('Обновляем крутки…','Refilling spins…');
  $('testSpins').textContent=I18n.text(`Тестовые крутки: ${spins}`,`Test spins: ${spins}`);
  if(testPanel)testPanel.hidden=!canGrantSpins;
@@ -437,8 +462,9 @@ function refresh(){
  for(const b of buttons){const size=Number(b.dataset.size),cost=Math.max(0,size-total),missing=cost-state.coins;
   const available=I18n.text(`Доступно: ${total}`,`Available: ${total}`);
   const note=missing>0?I18n.text(`Не хватает ${missing} ◉`,`Need ${missing} more ◉`):cost?`${cost} ◉`:available;
-  b.replaceChildren(node('b',size===1?I18n.text('Крутить','Spin'):`×${size}`),node('small',size===1?available:note));
-  if(size===1&&cost)b.append(node('small',note));
+  b.replaceChildren(node('b',size===1?I18n.text('Крутить','Spin'):`×${size}`));
+  if(cost)b.append(node('small',note));
+  else if(size===1&&total>left)b.append(node('small',available));
   b.disabled=blocked||missing>0;
  }
  $('clearCollection').disabled=blocked||!canGrantSpins||!Object.keys(state.owned).length;
@@ -495,11 +521,18 @@ async function route(){
  main.classList.toggle('viewing-card',id==='detail');
  for(const p of panes)$(p).hidden=p!==id;
  activePane=id;
+ document.body.dataset.pane=id;
+ $('purse').open=false;
  if(animate){
   const frames=id==='detail'?[{opacity:0,transform:'translateY(14px) scale(.98)'},{opacity:1,transform:'none'}]:[{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}];
   transition=$(id).animate(frames,{duration:id==='detail'?240:165,easing:'ease-out'});
  }
- for(const a of document.querySelectorAll('nav a')){if(a.hash===`#${['hunt','glory'].includes(id)?'battle':id===collectionPane?'home':id}`)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+ const parent={hunt:'battle',glory:'battle','tool-quests':'battle',[collectionPane]:'album',pack:'home','tool-shuffle':'home'};
+ for(const a of document.querySelectorAll('nav a,.album-tabs a')){
+  const current=a.closest('nav')?parent[id]??id:id;
+  if(a.hash==='#'+current)a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current');
+ }
  if(id==='album')album();
  if(id===collectionPane)renderCollections(busy||!!pending||!state);
  void SeasonUI.open(id);
@@ -523,7 +556,7 @@ function resetTable({face,holder,stage,label,rarity}){
 async function flip(entry,{face,holder,stage,label,rarity},pane){
  // Mount the inert face before turning; backface culling hides it until the edge.
  paint(face,entry.id,true);face.setAttribute('aria-hidden','true');face.hidden=false;
- if(!motion.matches)await waitForFrame(face.querySelector('.card-frame'));
+ if(!motion.matches)await waitForFrame(face.querySelector('img'));
  let turn,frame,exposed=false;
  const visible=()=>!$(pane).hidden&&targetPane()===pane;
  const expose=()=>{
@@ -582,7 +615,6 @@ async function reveal(out){
   }
  }
 }
-for(const button of toolButtons)button.onclick=()=>go(button.getAttribute('aria-controls'));
 
 async function shuffleDeck(){
  const scene=$('shuffleScene'), air=$('shuffleAir'), ring=$('shuffleRing'), contact=$('shuffleContact');
@@ -819,6 +851,8 @@ $('grantAllCards').onclick=()=>{if(canGrantSpins)transact('test-grant-all',0);};
 $('renewBoard').onclick=()=>{if(canGrantSpins)transact('renew-board',0);};
 $('resetShuffle').onclick=()=>{if(canGrantSpins)transact('reset-shuffle',0);};
 $('break').onclick=()=>transact('break',0);$('retry').onclick=()=>transact();
+document.addEventListener('click',e=>{if(!$('purse').contains(e.target))$('purse').open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('purse').open=false;});
 main.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#"]');
  if(!link||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -827,7 +861,7 @@ main.addEventListener('click',e=>{
 window.addEventListener('hashchange',route);window.addEventListener('focus',sync);
 setInterval(()=>{if(!busy)refresh();if((state?.freeNextAt&&clock()>=state.freeNextAt)||state?.board?.resetsAt<=clock()||seasonEndsAt<=clock())sync();},5000);
 $('detailBack').onclick=returnFromDetail;
-tg?.BackButton?.onClick(()=>{if(clearConfirm.open)clearConfirm.close('cancel');else if(dustConfirm.open)dustConfirm.close('cancel');else if($('deckPicker').open)$('deckPicker').close();else if(['hunt','glory'].includes(targetPane()))go('battle');else if(targetPane()==='profile')go($('profileBack').hash.slice(1));else if(targetPane()==='detail')returnFromDetail();else if(SettingsUI.screens.slice(1).includes(targetPane()))go('settings');else go('home');});
+tg?.BackButton?.onClick(()=>{if(clearConfirm.open)clearConfirm.close('cancel');else if(dustConfirm.open)dustConfirm.close('cancel');else if($('deckPicker').open)$('deckPicker').close();else if(['hunt','glory'].includes(targetPane()))go('battle');else if(targetPane()===collectionPane)go('album');else if(targetPane()==='profile')go($('profileBack').hash.slice(1));else if(targetPane()==='detail')returnFromDetail();else if(SettingsUI.screens.slice(1).includes(targetPane()))go('settings');else go('home');});
 HuntUI.bind();
 SettingsUI.bind();
 
@@ -857,7 +891,7 @@ async function firstScreenArt(){
  });
  const hasBack=activePane==='home'||activePane==='tool-shuffle';
  const back=hasBack?new Image():null;
- if(back){back.src='/art/mobile/GrimDeck_card_back.webp';images.push(back);}
+ if(back){back.src='/art/mobile/wolf.webp';images.push(back);}
  // Wait only for images in the first viewport. Failed or slow art keeps its styled placeholder.
  await optionalStartup(Promise.allSettled(images.map(img=>{
   img.loading='eager';return img.decode();
@@ -882,7 +916,8 @@ async function firstScreenArt(){
    if(activePane==='album')album();
    if(activeDetail)renderDetail(activeDetail.id);
   }).catch(()=>{});
-  say(pending?I18n.text('Предыдущий запрос не завершён. Можно повторить.','The previous request did not finish. You can retry it.'):local?I18n.text('Локальный стенд · стартовый баланс 120 монет','Local test mode · 120 starting crowns'):'');
+  say(pending?I18n.text('Предыдущий запрос не завершён. Можно повторить.','The previous request did not finish. You can retry it.'):'');
+  $('localMode').hidden=!local;
   await firstScreenArt();
   if(signal.aborted)return;
   grimBoot.show(main);
