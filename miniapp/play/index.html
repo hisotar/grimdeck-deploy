@@ -26,7 +26,7 @@ main[inert]{visibility:hidden;pointer-events:none}
 html[data-motion="off"] #startup{transition:none}html[data-motion="off"] .startup-orbit{animation:none}
 </style>
 <link id="gameStyle" rel="stylesheet" href="/play.css" media="print" fetchpriority="high" onload="this.media='all'" onerror="this.dataset.failed='true'">
-<link rel="preload" as="image" href="/art/card-frame.webp" type="image/webp"><link rel="preload" as="image" href="/art/GrimDeck_card_back.webp" type="image/webp">
+<link rel="preload" as="image" href="/art/card-frame.webp" type="image/webp"><link rel="preload" as="image" href="/art/mobile/GrimDeck_card_back.webp" type="image/webp">
 <script defer src="https://telegram.org/js/telegram-web-app.js"></script><script defer src="/cards.js"></script><script defer src="/draw-sound.js"></script><script defer src="/i18n.js"></script><script defer src="/settings.js"></script><script defer src="/hunt.js"></script><script defer src="/season.js"></script><script defer src="/play.js"></script>
 </head><body data-mode="telegram">
 <div id="startup" data-phase="loading">
@@ -37,7 +37,7 @@ html[data-motion="off"] #startup{transition:none}html[data-motion="off"] .startu
     <clipPath id="grimBackTrim"><rect x="-36" y="-54" width="72" height="108" rx="5"/></clipPath>
     <g id="grimCard">
      <rect x="-36" y="-54" width="72" height="108" rx="5" fill="#302821"/>
-     <image href="/art/GrimDeck_card_back.webp" x="-38.16" y="-57.24" width="76.32" height="114.48" clip-path="url(#grimBackTrim)"/>
+     <image href="/art/mobile/GrimDeck_card_back.webp" x="-38.16" y="-57.24" width="76.32" height="114.48" clip-path="url(#grimBackTrim)"/>
      <rect x="-36" y="-54" width="72" height="108" rx="5" fill="none" stroke="#b89669"/>
     </g>
    </defs>
@@ -121,7 +121,7 @@ const grimBoot=(()=>{
 </header><div id="questToast" role="status" aria-atomic="true"></div><div id="notice" role="status" data-i18n-text="Loading your collection…">Загружаем коллекцию…</div><button id="retry" hidden data-i18n-text="Retry request">Повторить запрос</button><section id="home">
  <div class="deck-plaque">
   <i class="deck-corner" aria-hidden="true"></i><i class="deck-corner" aria-hidden="true"></i><i class="deck-corner" aria-hidden="true"></i><i class="deck-corner" aria-hidden="true"></i>
-  <img class="deck-emblem" src="/art/witcher-icon.png" width="72" height="72" alt="">
+  <img class="deck-emblem" src="/art/mobile/witcher-icon.png" width="72" height="72" alt="">
   <h1 data-i18n-text="The Witcher">Ведьмак</h1>
  </div><div id="stage" class="draw-stage"><div class="stack" aria-hidden="true"></div><div class="contact" aria-hidden="true"></div><div id="card" class="draw-card"><i class="paper-edge" aria-hidden="true"></i><div class="back" aria-hidden="true"></div><button type="button" id="face" class="front" hidden></button></div><div class="draw-result" role="status" aria-atomic="true"><span id="drawRarity"></span><span id="newCardPanel" class="new-card-label" hidden data-i18n-text="New">Новая</span></div></div><div class="actions"><button class="primary" data-size="1" disabled data-i18n-text="Spin">Крутить</button><button data-size="10" disabled>×10</button><button data-size="50" disabled>×50</button></div>
 <div class="spin-panel" aria-label="Пополнение бесплатных круток" data-i18n-aria-label="Free spin refill"><b id="free" data-i18n-text="Free spins: — of 5">Бесплатные: — из 5</b><small id="freeTimer" data-i18n-text="+1 every 3 hours">+1 каждые 3 часа</small></div>

@@ -100,7 +100,7 @@ const HuntUI=(()=>{
   const unset=button(t('Освободить слот','Clear slot'),()=>saveSlot(null),!selections[i]);
   choices.replaceChildren(unset,...catalog.filter(([id])=>qty(id)&&(!selections.includes(id)||selections[i]===id)).map(([id,name,,atk,hp])=>{
    const b=button(`${name} · ⚔ ${atk} · ♥ ${hp}`,()=>saveSlot(id),selections[i]===id);
-   b.prepend(media(id));return b;
+   b.prepend(media(id,false,false,true));return b;
   }));
   if(!Object.keys(state.owned).length)choices.append(node('p',t('Сначала открой хотя бы одну карту.','Open at least one card first.')));
   $('deckPickerTitle').textContent=i<3?t(`Фронт · слот ${i+1}`,`Front · slot ${i+1}`):t(`Тыл · слот ${i-2}`,`Rear · slot ${i-2}`);
@@ -140,7 +140,7 @@ const HuntUI=(()=>{
      const atk=editable?c[3]:unit.atk;
      const attack=node('span',`⚔ ${i<3?Math.ceil(atk/2):atk}`,'slot-atk');
      const health=node('span','♥ ','slot-hp');health.append(node('b',editable?c[4]:unit.hp,'unit-hp'));
-     stats.append(attack,health);el.append(cardPortrait(cid,true),node('b',c[1]),stats);
+     stats.append(attack,health);el.append(cardPortrait(cid,true,true),node('b',c[1]),stats);
      if(i===target)el.classList.add('counter-target');
      if(!editable&&!unit.hp)el.classList.add('defeated');
     }else el.append(node('span',editable?'+':'—','slot-empty'));

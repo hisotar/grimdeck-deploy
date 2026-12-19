@@ -689,6 +689,14 @@ class FullGame(unittest.TestCase):
         status, _, cache, original = get('/art/WIT_C01.webp')
         self.assertEqual((status, cache), (200, 'no-store'))
         self.assertLess(len(preview), len(original) // 5)
+        for directory in ('mobile', 'album'):
+            status, mime, cache, data = get(f'/art/{directory}/WIT_C01.webp?v=test')
+            self.assertEqual((status, mime, cache), (200, 'image/webp', 'public, max-age=86400'))
+            self.assertLess(len(data), len(original) // 4)
+        for asset in ('mobile/GrimDeck_card_back.webp', 'mobile/witcher-icon.png', 'card-frame.webp'):
+            status, _, cache, _ = get('/art/' + asset)
+            self.assertEqual((status, cache), (200, 'public, max-age=86400'))
+        self.assertEqual(get('/art/mobile/../cards.js')[0], 404)
         self.assertEqual(get('/art/album/GrimDeck_card_back.webp')[0], 404)
         status, _, cache, _ = get('/api/state')
         self.assertEqual((status, cache), (401, 'no-store'))

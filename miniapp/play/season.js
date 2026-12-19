@@ -23,9 +23,9 @@ const SeasonUI=(()=>{
   const remote=typeof avatar==='string'&&/^https:\/\/(?:t\.me\/i\/userpic\/|(?:(?:cdn[0-9]*\.)?telegram-cdn\.org)\/)/.test(avatar);
   if(remote||avatar==='wolf'||/^WIT_[CRELM][0-9]{2}$/.test(avatar)){
    const img=new Image();img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-   const loadMedallion=()=>{img.className='avatar-medallion';img.onerror=()=>img.remove();img.src='/art/witcher-icon.png';};
+   const loadMedallion=()=>{img.className='avatar-medallion';img.onerror=()=>img.remove();img.src='/art/mobile/witcher-icon.png';};
    img.onerror=remote?loadMedallion:()=>img.remove();
-   if(avatar==='wolf')loadMedallion();else img.src=remote?avatar:`/art/${avatar}.webp`;
+   if(avatar==='wolf')loadMedallion();else img.src=remote?avatar:albumArtUrl(avatar);
    face.append(img);
   }
   return box;

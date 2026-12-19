@@ -59,15 +59,18 @@ function accept(out){
 }
 function remember(){try{if(pending)sessionStorage.setItem(key,JSON.stringify(pending));else sessionStorage.removeItem(key);}catch{}}
 // Revise only the substituted artwork, including previews cached on phones.
-const artRevision='26a4bda2332e';
-const cardArtUrl=(id,preview=false)=>`/art/${preview?'album/':''}${id}.webp?v=${artRevision}`;
+const artRevision='d30eba3-1';
+const cardArtUrl=(id,preview=false)=>`/art/${preview?'album/':'mobile/'}${id}.webp?v=${artRevision}`;
 const albumArtUrl=id=>cardArtUrl(id,true);
 function media(id,locked=false,eager=false,preview=false){
  const el=node('span',locked?'◇':rarities[id[4]][1],'media');el.setAttribute('aria-hidden','true');
  if(!locked&&art.has(id)){
   const original=cardArtUrl(id), img=new Image();img.alt='';img.loading=eager?'eager':'lazy';img.decoding='async';
-  img.onerror=()=>img.remove();
-  if(preview)img.onerror=()=>{img.onerror=()=>img.remove();img.src=original;};
+  if(eager&&!preview)img.fetchPriority='high';
+  img.onerror=()=>{
+   img.onerror=()=>img.remove();
+   img.src=preview?original:`/art/${id}.webp`;
+  };
   img.src=preview?albumArtUrl(id):original;el.append(img);
  }
  return el;
@@ -563,7 +566,7 @@ async function reveal(out){
  $('packRest').hidden=true;
  $('packGrid').replaceChildren(...list.flatMap(({id,new:isNew},i)=>{
   if(i===featured)return [];
-  const item=node('div',undefined,'pack-entry');item.append(tile(id));
+  const item=node('div',undefined,'pack-entry');item.append(tile(id,false,true));
   if(isNew){const slot=node('div',undefined,'pack-new-slot');slot.append(node('span',I18n.text('Новая','New'),'new-card-label'));item.append(slot);}
   return [item];
  }));
@@ -854,33 +857,27 @@ async function firstScreenArt(){
  });
  const hasBack=activePane==='home'||activePane==='tool-shuffle';
  const back=hasBack?new Image():null;
- if(back){back.src='/art/GrimDeck_card_back.webp';images.push(back);}
+ if(back){back.src='/art/mobile/GrimDeck_card_back.webp';images.push(back);}
  // Wait only for images in the first viewport. Failed or slow art keeps its styled placeholder.
- const unready=new Set(images);
- await optionalStartup(Promise.all(images.map(async img=>{
-  img.loading='eager';await img.decode();unready.delete(img);
- }).map(task=>task.catch(()=>{}))),null,2000);
- for(const img of unready){
-  if(img===back){for(const el of pane.querySelectorAll('.back,.stack,.shuffle-stack i'))el.classList.add('startup-back-fallback');}
-  else if(img.classList.contains('deck-emblem'))img.style.visibility='hidden';
-  else if(activePane!=='album'&&activePane!==collectionPane)img.remove();
- }
+ await optionalStartup(Promise.allSettled(images.map(img=>{
+  img.loading='eager';return img.decode();
+ })),null,250);
 }
 (async()=>{
  if(!grimBoot.start())return;
  const {signal}=grimBoot;
  try{
   tg?.ready();tg?.expand();
+  const artRequest=api('art',undefined,signal).catch(()=>null);
   const [session]=await Promise.all([api('session',local?{}:{initData:tg?.initData||''},signal),gameStyleReady(signal)]);
   if(signal.aborted)return;
   key=`grimdeck.pending.${session.player}`;
   try{pending=JSON.parse(sessionStorage.getItem(key));}catch{}
-  const artRequest=api('art',undefined,signal);
-  const [out,images]=await Promise.all([api('state',undefined,signal),optionalStartup(artRequest,null,2200)]);
+  const [out,images]=await Promise.all([api('state',undefined,signal),optionalStartup(artRequest,null,400)]);
   if(signal.aborted)return;
   art=new Set(images??[]);accept(out);refresh();await route();
   if(!images)void artRequest.then(late=>{
-   if(signal.aborted)return;
+   if(signal.aborted||!late)return;
    art=new Set(late);warmAlbum();refresh();
    if(activePane==='album')album();
    if(activeDetail)renderDetail(activeDetail.id);
