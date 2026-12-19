@@ -59,8 +59,8 @@ function accept(out){
 }
 function remember(){try{if(pending)sessionStorage.setItem(key,JSON.stringify(pending));else sessionStorage.removeItem(key);}catch{}}
 // Revise only the substituted artwork, including previews cached on phones.
-const artRevisions=new Map([['WIT_C19','4acc3a929f3e'],['WIT_C23','3b5d13de94da'],['WIT_C26','b9c0d4ec3389'],['WIT_C36','fd3bbde1afcc']]);
-const cardArtUrl=(id,preview=false)=>`/art/${preview?'album/':''}${id}.webp${artRevisions.has(id)?`?v=${artRevisions.get(id)}`:''}`;
+const artRevision='26a4bda2332e';
+const cardArtUrl=(id,preview=false)=>`/art/${preview?'album/':''}${id}.webp?v=${artRevision}`;
 const albumArtUrl=id=>cardArtUrl(id,true);
 function media(id,locked=false,eager=false,preview=false){
  const el=node('span',locked?'◇':rarities[id[4]][1],'media');el.setAttribute('aria-hidden','true');
