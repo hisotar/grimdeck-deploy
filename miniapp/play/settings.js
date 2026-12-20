@@ -9,12 +9,14 @@ const SettingsUI=(()=>{
  const panelStatus=(id,value)=>{$(id).textContent=value;};
  function setMotion(value){
   document.documentElement.dataset.motion=value;
+  settleMotion();
   try{localStorage.setItem('grimdeck.motion',value);}catch{}
   preferenceButtons();
  }
  function preferenceButtons(){
-  $('motionToggle').setAttribute('aria-checked',String(!noMotion()));
-  for(const b of document.querySelectorAll('[data-motion-choice]'))b.setAttribute('aria-pressed',String(b.dataset.motionChoice===(noMotion()?'off':'on')));
+  const mode=document.documentElement.dataset.motion||'on';
+  $('motionMode').textContent=document.querySelector('[data-motion-choice='+mode+']').textContent;
+  for(const b of document.querySelectorAll('[data-motion-choice]'))b.setAttribute('aria-pressed',String(b.dataset.motionChoice===mode));
   for(const b of document.querySelectorAll('[data-language]'))b.setAttribute('aria-pressed',String(b.dataset.language===I18n.lang));
  }
  function failure(id,error,retry){
@@ -98,7 +100,6 @@ const SettingsUI=(()=>{
  }
  function bind(){
   $('openSettings').onclick=()=>go('settings');
-  $('motionToggle').onclick=()=>setMotion(noMotion()?'on':'off');
   for(const b of document.querySelectorAll('[data-motion-choice]'))b.onclick=()=>setMotion(b.dataset.motionChoice);
   for(const b of document.querySelectorAll('[data-language]'))b.onclick=()=>I18n.set(b.dataset.language);
   $('historyMore').onclick=()=>historyPage(controller.signal);

@@ -570,7 +570,7 @@ nav [aria-current] svg{filter:drop-shadow(0 0 5px #efb03c8f)}
 .draw-stage{background:none;border:none;box-shadow:none}
 #stage{
  --card-width:min(42vw,calc(var(--unit) * 19.6),224px);--card-height:calc(var(--card-width) * 1.5);
- flex:1 0 auto;height:calc(var(--card-height) + 60px);width:100%;margin:0;overflow:visible;
+ flex:1 0 auto;height:calc(var(--card-height) + 60px);width:100%;margin:0;overflow:clip;overflow-clip-margin:var(--pad);
 }
 #stage .wing,#stage .stack{
  position:absolute;width:var(--card-width);height:var(--card-height);pointer-events:none;
@@ -1244,7 +1244,7 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
  #stage.turning :is(.wing,.stack){animation:fan-breathe var(--turn-time,760ms) ease-in-out}
  :is(#home,#pack):not(.draw-resumed) .draw-stage[data-r] .front .card-portrait::after{
   content:'';position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
-  background:linear-gradient(110deg,transparent 29%,#fff4cf1a 42%,#fff6dd66 49%,#fff8e21c 55%,transparent 72%);
+  background:linear-gradient(110deg,transparent 29%,#edf6ff1f 42%,#f4fbff73 49%,#edf7ff21 55%,transparent 72%);
   animation:card-foil .53s .07s ease-out
  }
  #detailArt .card-portrait{animation:inspect-art .34s var(--settle)}
@@ -1264,3 +1264,110 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
 @keyframes card-foil{from{transform:translateX(-95%);opacity:0}40%{opacity:.85}to{transform:translateX(95%);opacity:0}}
 @keyframes inspect-art{from{opacity:.5;transform:perspective(760px) rotateY(-8deg) scale(.955)}}
 @keyframes mastery-light{from{transform:scale(.95);opacity:.55}to{transform:scale(1);opacity:1}}
+
+/* The sky is outside the scroll container. Only transforms and opacity loop. */
+#valleyAir{
+ position:fixed;pointer-events:none;overflow:hidden;inset:var(--safe) 0 auto;margin:auto;
+ width:var(--screen);height:calc(var(--app-height) - var(--safe));display:none
+}
+#valleyAir>*{position:absolute}
+.moonlight{
+ left:17.6%;top:10%;width:40%;aspect-ratio:1;translate:-50% -50%;
+ background:radial-gradient(circle,#f1faff66 0 15%,#d3eaff40 24%,transparent 68%);
+ animation:lunar-pulse 8s ease-in-out infinite alternate
+}
+.mist{
+ top:8%;left:-30%;width:135%;height:17%;
+ background:radial-gradient(ellipse 38% 18% at 59% 44%,#c5ddef4d,transparent),
+ radial-gradient(ellipse 23% 20% at 40% 56%,#afcfe557,transparent),
+ radial-gradient(ellipse 27% 13% at 72% 50%,#d1e8fd44,transparent);
+ animation:drifting-mist 16s ease-in-out infinite alternate
+}
+.mist.distant{top:4%;opacity:.62;animation-duration:23s;animation-direction:alternate-reverse}
+.ravens{left:0;top:12%;width:100%;height:2%;animation:cross-valley 32s linear infinite;opacity:0}
+.ravens svg{position:absolute;width:3.9%;fill:#07111a;overflow:visible}
+.ravens svg+svg{left:-5%;top:60%;width:3%}
+.ravens .wings{transform-origin:16px 10px;animation:wingbeat .56s ease-in-out infinite alternate}
+.ravens svg+svg .wings{animation-delay:-.35s}
+@keyframes lunar-pulse{from{opacity:.13}to{opacity:.9}}
+@keyframes drifting-mist{from{transform:translate3d(-6%,4%,0)}to{transform:translate3d(23%,-8%,0)}}
+@keyframes cross-valley{
+ 0%,6%{transform:translate(-9%,60%);opacity:0}
+ 10%,22%{opacity:.84}
+ 28%,100%{transform:translate(110%,-156%);opacity:0}
+}
+@keyframes wingbeat{0%,30%{transform:scaleY(.95)}to{transform:scaleY(-.48)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off],[data-motion=lite]) body[data-pane] #valleyAir{display:block}
+ body:not([data-pane=home]) #valleyAir{opacity:.48}
+ body:not([data-pane=home]) :is(.ravens,.mist.distant){display:none}
+ body:not([data-pane=home]) .moonlight{top:8.4%}
+}
+#settings-motion .settings-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#settings-motion .settings-options button{font:600 clamp(14px,4.1vw,20px) var(--serif);padding:5px 2px}
+#settings-motion .settings-panel p+p{margin-top:10px}
+html[data-motion=lite] :is(.draw-stage[data-r],.front .card-portrait)::after,
+html[data-motion=lite] .draw-stage[data-r]::before,
+html[data-motion=lite] :is(.wing,.stack,.mini-celebrate){animation:none!important}
+html[data-motion=lite] .mini-celebrate .mini-card-art::before{display:none}
+
+/* The temporary portrait ignores scrolling and never intercepts a tap. */
+.traveling-card{
+ position:fixed;transform-origin:0 0;pointer-events:none;z-index:115;border-radius:7px;
+ border:1px solid var(--tone,#96835d);box-shadow:0 9px 24px #0009
+}
+.traveling-card .tarot-title{display:none}
+:is(#detailArt,.tile,.front) .card-portrait{
+ -webkit-touch-callout:none;user-select:none;touch-action:pan-y pinch-zoom;
+ transition:transform .3s cubic-bezier(.21,.75,.27,1)
+}
+:is(#detailArt,.tile,.front) .card-portrait img{-webkit-user-drag:none;pointer-events:none}
+:is(#detailArt,.tile,.front) .card-portrait.tilting{
+ transform:perspective(780px) rotateX(var(--pitch)) rotateY(var(--yaw)) scale(.97);
+ transition-duration:95ms
+}
+.card-portrait.tilting::before{
+ content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+ background:linear-gradient(111deg,transparent calc(var(--shine) - 25%),#d8efff21 calc(var(--shine) - 10%),#fff7dd70 var(--shine),#ffefb827 calc(var(--shine) + 9%),transparent calc(var(--shine) + 26%))
+}
+#questToast.shown{top:calc(var(--safe) + var(--hud))}
+.flying-token{position:fixed;width:23px;height:23px;margin:-11.5px;pointer-events:none;z-index:145}
+.purse summary>span{font-variant-numeric:tabular-nums lining-nums}
+
+/* Brief, tier-specific flourishes placed between the fan and the drawn face. */
+.reveal-fx{
+ position:absolute;z-index:1;width:var(--card-width);height:var(--card-height);
+ pointer-events:none;color:var(--tone)
+}
+.reveal-fx .mote{
+ position:absolute;opacity:0;animation:rise-rune 1s ease-out
+}
+.reveal-fx .mote svg{width:11px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;filter:drop-shadow(0 0 3px currentColor)}
+.reveal-fx .mote:empty{width:4px;height:4px;background:#fff9df;box-shadow:0 0 7px 2px currentColor;rotate:45deg}
+[data-r=R] .reveal-fx .mote{
+ width:146px;height:115px;margin:-45px -73px;box-shadow:none;rotate:-15deg;
+ background:radial-gradient(ellipse 56% 25% at 42% 46%,#adeaff80,#518fea40 42%,transparent 75%),
+ radial-gradient(ellipse 40% 48% at 63% 55%,#518fea61,transparent 84%)
+}
+.gilded-rim{
+ position:absolute;inset:-2px;border-radius:8px;border:2px solid #fff1ac;opacity:0;
+ box-shadow:0 0 7px 2px #ffcd57,0 0 27px 4px #f58621aa;animation:gold-flash .88s .14s ease-out
+}
+.arcane-seal{
+ position:absolute;top:50%;left:50%;translate:-50% -50%;width:172%;aspect-ratio:1;
+ border:2px solid currentColor;border-radius:50%;outline:1px solid #ffd4b8;outline-offset:5px;
+ box-shadow:inset 0 0 18px #ef4c3f,0 0 18px #f67357;opacity:0;animation:seal-burst 1.25s ease-out
+}
+.arcane-seal i{position:absolute;inset:14.65%;border:1px solid #ffe4bf}
+.draw-stage[data-r=M] .reveal-fx::before{
+ content:'';position:absolute;inset:-10% -45%;background:radial-gradient(ellipse closest-side,#10040a 51%,#0a0206cc 72%,transparent 100%);
+ opacity:0;animation:veil-burst 1.32s ease-out
+}
+@keyframes rise-rune{
+ from{opacity:0;transform:translateY(12px) scale(.35)}
+ 27%{opacity:1}65%{opacity:.78}
+ to{opacity:0;transform:translate(var(--out),-47px) scale(1.14)}
+}
+@keyframes gold-flash{0%{opacity:0;transform:scale(.96)}28%{opacity:1}100%{opacity:0;transform:scale(1.07)}}
+@keyframes seal-burst{0%{opacity:0;transform:scale(.48) rotate(-27deg)}32%{opacity:1}to{opacity:0;transform:scale(1.16) rotate(32deg)}}
+@keyframes veil-burst{0%,100%{opacity:0}20%,48%{opacity:.87}}

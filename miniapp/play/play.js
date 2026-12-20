@@ -12,15 +12,18 @@ const testerButtons=[...grants,$('clearCollection'),$('resetShuffle'),$('clearDu
 const local=document.body.dataset.mode==='local';
 const tg=local?null:window.Telegram?.WebApp;
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const motion={get matches(){return systemMotion.matches||SettingsUI.noMotion();}};
+const motion={
+ get matches(){return systemMotion.matches||SettingsUI.noMotion();},
+ get lite(){return document.documentElement.dataset.motion==='lite';}
+};
 // Short accents never block input. Bound list animations even for a full album or a 50-card pack.
 const settleEase='cubic-bezier(.19,.78,.22,1)';
 function accent(el,frames,duration=240,delay=0){
  if(!el?.animate||motion.matches||document.hidden)return;
- return el.animate(frames,{duration,delay,easing:settleEase,fill:'backwards'});
+ return el.animate(frames,{duration:motion.lite?135:duration,delay:motion.lite?0:delay,easing:settleEase,fill:'backwards'});
 }
 function dealIn(container,selector,limit=8){
- if(motion.matches||document.hidden||container.closest('[hidden]'))return;
+ if(motion.matches||motion.lite||document.hidden||container.closest('[hidden]'))return;
  const list=container.querySelectorAll(selector);
  for(let i=0;i<Math.min(limit,list.length);i++){
   accent(list[i],[{opacity:.15,transform:'translateY(10px) scale(.975)'},{opacity:1,transform:'none'}],245,22*i);
@@ -664,6 +667,7 @@ function updateDrawControls(total,blocked){
  drawNow.disabled=blocked||missing>0;
  drawSize.disabled=blocked||total+state.coins<1;
 }
+let rewardStart=null;
 function refresh(){
  if(!state)return;
  const left=state.freeSpins, spins=state.spins??0, rewardSpins=state.rewardSpins??0, blocked=busy||!!pending;
@@ -672,7 +676,10 @@ function refresh(){
  $('influence').textContent=state.influence??0;
  for(const [id,wallet] of [['coins','walletCoins'],['dust','walletDust']]){
   const field=$(id),value=state[id].toLocaleString(I18n.locale);
-  if(field.textContent===value)continue;
+  if(field.dataset.balance===value)continue;
+  if(rewardStart&&state[id]>rewardStart[id])continue;
+  Effects.finishPayouts();
+  field.dataset.balance=value;
   field.textContent=$(wallet).textContent=value;
   if(!main.inert)accent(field,[{color:'#ffdc91',transform:'translateY(-3px)'},{transform:'none'}],360);
  }
@@ -699,7 +706,8 @@ const main=document.querySelector('main'), pageStamp=crypto.randomUUID();
 const detailTriggers=(pane,id)=>[...$(pane).querySelectorAll('[data-card-id]')].filter(b=>b.dataset.cardId===id);
 // Settle a running sequence when Telegram goes into the background or reduced motion turns on.
 function settleMotion(){
- if(!document.hidden&&!motion.matches)return;
+ if(!document.hidden&&!motion.matches&&!motion.lite)return;
+ Effects.stop();
  stopScene?.();
  transition?.cancel();
 }
@@ -730,7 +738,12 @@ async function route(){
  const id=targetPane();
  if(id==='home'&&['#pack','#detail'].includes(location.hash))history.replaceState(null,'','#home');
  const returning=activeDetail?.from===id?activeDetail:null;
+ Effects.stop();
+ const opening=id==='detail'&&history.state.cardView.from===activePane?history.state.cardView:null;
+ const trip=Effects.capture(returning||opening,!!returning);
  if(activePane!==id){
+  // Only the automatic handoff to a pack or fight carries the pending reward.
+  if(!((activePane==='home'&&id==='pack')||(activePane==='battle'&&id==='hunt')))rewardStart=null;
   stopScene?.();
   if(activePane==='home'&&drawSize.value!=='1'){drawSize.value='1';refresh();}
   if(activePane===collectionPane){
@@ -751,8 +764,9 @@ async function route(){
  $('purse').open=false;
  if(!main.inert&&previous&&previous!==id){
   const dx=from>=0&&to>=0?Math.sign(to-from)*13:0;
+  Effects.drift(Math.sign(dx));
   const start=id==='detail'?'translateY(12px) scale(.965)':dx?'translateX('+dx+'px)':'translateY(7px)';
-  transition=accent($(id),[{opacity:.28,transform:start},{opacity:1,transform:'none'}],id==='detail'?285:205);
+  if(!trip)transition=accent($(id),[{opacity:.28,transform:start},{opacity:1,transform:'none'}],id==='detail'?285:205);
  }
  for(const [i,a] of document.querySelectorAll('nav a').entries()){
   if(i===to)a.setAttribute('aria-current','page');
@@ -775,6 +789,10 @@ async function route(){
  if(id==='pack'&&$('notice').querySelector('.notice-link'))say('');
  if(id==='home'&&!clearConfirm.open&&!dustConfirm.open)tg?.BackButton?.hide();else tg?.BackButton?.show();
  gameScroll.scrollTop=returning?.top??0;
+ if(trip){
+  Effects.transfer(trip);
+  if(opening)liftIn($('detail').querySelector('.card-view-copy'));
+ }
  if(activeDetail)$('detailTitle').focus({preventScroll:true});
  if(!main.inert&&id===collectionPane&&!returning)($('setTitle')||$('collections-title')).focus({preventScroll:true});
  if(!main.inert&&SettingsUI.screens.includes(id)&&!returning)$(`${id}-title`).focus({preventScroll:true});
@@ -784,6 +802,7 @@ function table(prefix){
  return {face:$(`${prefix}face`),holder:$(`${prefix}card`),stage:$(`${prefix}stage`),label:$(`${prefix}newCardPanel`),rarity:$(`${prefix}drawRarity`)};
 }
 function resetTable({face,holder,stage,label,rarity}){
+ stage.querySelector('.reveal-fx')?.remove();
  stage.closest('section').classList.remove('draw-resumed');
  face.hidden=true;face.inert=true;face.replaceChildren();face.removeAttribute('data-r');
  label.hidden=true;rarity.textContent='';rarity.parentElement.classList.remove('shown');stage.removeAttribute('data-r');holder.classList.remove('open');
@@ -800,12 +819,12 @@ async function flip(entry,{face,holder,stage,label,rarity},pane){
   exposed=true;stage.dataset.r=r;
   rarity.textContent=I18n.text(`Выпала ${rarities[r][0].toLowerCase()}`,`${rarities[r][0]} card drawn`);
   label.hidden=!entry.new;rarity.parentElement.classList.add('shown');
-  if(visible()&&!document.hidden)DrawSound.reveal(r);
+  if(visible()&&!document.hidden){DrawSound.reveal(r);Effects.reveal(stage,r);}
  };
  try{
   if(!document.hidden&&!motion.matches&&visible()&&holder.animate){
    // A brief lift, edge-on reveal, then a weighted landing. The sound follows the actual edge.
-   const duration=({C:680,R:760,E:840,L:940,M:1000})[entry.id[4]]||760;
+   const duration=motion.lite?345:({C:680,R:760,E:840,L:940,M:1000})[entry.id[4]]||760;
    stage.style.setProperty('--turn-time',duration+'ms');
    const pose=(angle,lift,depth,tilt)=>`translate3d(0,${lift}px,${depth}px) rotateZ(${tilt}deg) rotateY(${angle}deg)`;
    turn=holder.animate([
@@ -864,6 +883,7 @@ async function reveal(out){
 async function shuffleDeck(){
  const scene=$('shuffleScene');
  if($('tool-shuffle').hidden||targetPane()!=='tool-shuffle'||motion.matches||document.hidden||!scene.animate)return;
+ if(motion.lite){liftIn(scene.querySelector('.shuffle-stack'));return;}
  const jobs=[],timers=[];
  const play=(el,frames,options)=>jobs.push(el.animate(frames,options));
  const cue=(ms,name)=>timers.push(setTimeout(()=>DrawSound.cue(name),ms));
@@ -902,7 +922,7 @@ async function craftAtBench(id,quantity){
  const confirm=()=>{if(receipt)receipt.textContent=I18n.text(`Создано: ${title}`,`Crafted: ${title}`);};
  if(!onBench()){confirm();say(I18n.text(`Создано: ${title}`,`Crafted: ${title}`));return;}
  say('');
- if(document.hidden||motion.matches||!table.animate){confirm();DrawSound.cue('forge-ready');return;}
+ if(document.hidden||motion.matches||motion.lite||!table.animate){confirm();DrawSound.cue('forge-ready');return;}
  item.hidden=true;overlay.hidden=false;
  const tempo=.75;
  const jobs=[], timers=[], epoch=document.timeline.currentTime, duration=1890, strikes=[815,1165,1515];
@@ -1003,6 +1023,7 @@ async function transact(kind,size,quantity=1,params){
  operationVersion++;
  busy=true;refresh();
  const op=pending, fromNavigation=navigation;
+ const before={coins:state.coins,dust:state.dust,season:state.season};
  if(op.kind==='draw'){if(op.size===1)resetTable(table(''));DrawSound.play();}
  if(op.kind!=='edit-profile')DrawSound.prepareQuest();
  if(op.kind==='break'||op.kind==='craft'||huntActions.has(op.kind))DrawSound.unlock();
@@ -1014,6 +1035,10 @@ async function transact(kind,size,quantity=1,params){
   const out=await api(action,payload);
   const prior=state.fight;
   accept(out);
+  if(!out.replayed&&before.season===state.season&&fromNavigation===navigation&&
+     !motion.matches&&!motion.lite&&!document.hidden&&(state.coins>before.coins||state.dust>before.dust)){
+   rewardStart=before;
+  }
   pending=null;remember();
   if(!['strike','auto-hunt','edit-profile'].includes(op.kind))HuntUI.showRewards(out.questRewards);
   if(huntActions.has(op.kind))await HuntUI.apply(out,op,prior,fromNavigation);
@@ -1043,7 +1068,12 @@ async function transact(kind,size,quantity=1,params){
   if(!pending)say(I18n.text('Операция сохранена, но результат не удалось показать.','The operation was saved, but its result could not be displayed.'));
   else if(e.status===400||e.status===409){conflict=e.status===409;pending=null;remember();say(e.message);}
   else say(e.status===401?I18n.text('Открой игру заново. Запрос сохранён.','Reopen the game. Your request was saved.'):I18n.text('Ответ не получен. Повтори тот же запрос: двойного списания не будет.','No response was received. Retry the same request; you will not be charged twice.'));
- }finally{busy=false;refresh();if(!$('album').hidden)album();}
+ }finally{
+  const payout=rewardStart;
+  rewardStart=null;busy=false;refresh();
+  if(!$('album').hidden)album();
+  if(payout)Effects.reward(payout,activePane);
+ }
  if(conflict)sync();
 }
 function sound(){ $('sound').setAttribute('aria-checked',String(DrawSound.enabled)); }
@@ -1073,6 +1103,7 @@ window.addEventListener('hashchange',route);window.addEventListener('focus',sync
 setInterval(()=>{if(!busy)refresh();if((state?.freeNextAt&&clock()>=state.freeNextAt)||state?.board?.resetsAt<=clock()||seasonEndsAt<=clock())sync();},5000);
 $('detailBack').onclick=returnFromDetail;
 tg?.BackButton?.onClick(()=>{if(clearConfirm.open)clearConfirm.close('cancel');else if(dustConfirm.open)dustConfirm.close('cancel');else if($('deckPicker').open)$('deckPicker').close();else if(['hunt','glory'].includes(targetPane()))go('battle');else if(targetPane()===collectionPane)go(setPath()?collectionPane:'album');else if(targetPane()==='profile')go($('profileBack').hash.slice(1));else if(targetPane()==='detail')returnFromDetail();else if(SettingsUI.screens.slice(1).includes(targetPane()))go('settings');else go('home');});
+Effects.bind();
 HuntUI.bind();
 SettingsUI.bind();
 

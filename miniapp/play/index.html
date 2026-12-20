@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090f14"><title data-i18n-text="GrimDeck — The Continent">GrimDeck — Континент</title>
 <!-- The splash must paint even while the game stylesheet and scripts are still downloading. -->
-<script>try{if(localStorage.getItem("grimdeck.motion")==="off")document.documentElement.dataset.motion="off";}catch{}</script>
+<script>try{const m=localStorage.getItem("grimdeck.motion");if(m==="off"||m==="lite")document.documentElement.dataset.motion=m;}catch{}</script>
 <style>
 html{color-scheme:dark;background:#090f14}body{margin:0}
 body:has(#startup[data-phase]:not([data-phase="ready"])){overflow:hidden}
@@ -34,7 +34,7 @@ html[data-motion="off"] #startup{transition:none}html[data-motion="off"] .startu
 <link rel="preload" href="/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link id="gameStyle" rel="stylesheet" href="/play.css" media="print" fetchpriority="high" onload="this.media='all'" onerror="this.dataset.failed='true'">
 <link rel="icon" href="/art/mobile/witcher-icon.png"><link rel="preload" as="image" href="/art/mobile/wing.webp" type="image/webp"><link rel="preload" as="image" href="/art/mobile/wolf.webp" type="image/webp">
-<script defer src="https://telegram.org/js/telegram-web-app.js"></script><script defer src="/cards.js"></script><script defer src="/draw-sound.js"></script><script defer src="/i18n.js"></script><script defer src="/settings.js"></script><script defer src="/hunt.js"></script><script defer src="/season.js"></script><script defer src="/play.js"></script>
+<script defer src="https://telegram.org/js/telegram-web-app.js"></script><script defer src="/cards.js"></script><script defer src="/draw-sound.js"></script><script defer src="/i18n.js"></script><script defer src="/settings.js"></script><script defer src="/hunt.js"></script><script defer src="/season.js"></script><script defer src="/effects.js"></script><script defer src="/play.js"></script>
 </head><body data-mode="telegram">
 <div id="startup" data-phase="loading">
  <div class="startup-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -92,6 +92,13 @@ const grimBoot=(()=>{
  };
 })();
 </script>
+<div id="valleyAir" aria-hidden="true">
+ <i class="moonlight"></i><i class="mist"></i><i class="mist distant"></i>
+ <div class="ravens">
+  <svg viewBox="0 0 32 16"><path d="M6 13L14 9 19 8 23 10 18 11 12 12 9 15Z"/><path class="wings" d="M0 2Q10 1 16 10Q22 1 32 2L27 4 29 5 25 5 26 6Q21 6 17 11H13Q10 6 5 6L7 5 3 5 5 4Z"/></svg>
+  <svg viewBox="0 0 32 16"><path d="M6 13L14 9 19 8 23 10 18 11 12 12 9 15Z"/><path class="wings" d="M0 1Q10 1 16 10Q22 1 32 2L26 5 28 6Q21 6 17 11H13Q8 6 3 5L6 4Z"/></svg>
+ </div>
+</div>
 <main inert><div id="gameScroll"><header class="game-header">
  <svg width="0" height="0" aria-hidden="true" class="game-symbols"><defs>
  <symbol id="sigil-influence" viewBox="0 0 32 32">
@@ -329,7 +336,7 @@ const grimBoot=(()=>{
  <h2 class="chapter-title" data-i18n-text="Game">Игра</h2>
  <div class="settings-group">
   <button id="sound" type="button" role="switch" aria-checked="true"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span data-i18n-text="Sound">Звук</span><i class="preference-switch" aria-hidden="true"></i></button>
-  <button id="motionToggle" type="button" role="switch" aria-checked="true"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 2v6m-3-3h6m-2 9v7m-3-3h6"/></svg><span data-i18n-text="Animations">Анимации</span><i class="preference-switch" aria-hidden="true"></i></button>
+  <a href="#settings-motion"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 2v6m-3-3h6m-2 9v7m-3-3h6"/></svg><span data-i18n-text="Animations">Анимации</span><small id="motionMode"></small><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
   <a href="#settings-language"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg><span data-i18n-text="Language">Язык</span><small data-i18n-text="English">Русский</small><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
  </div>
  <h2 class="chapter-title" data-i18n-text="Player">Игрок</h2>
@@ -358,8 +365,9 @@ const grimBoot=(()=>{
  <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
  <h1 id="settings-motion-title" tabindex="-1" data-i18n-text="Animations">Анимации</h1>
  <div class="settings-panel">
+  <p data-i18n-text="Light mode keeps short transitions and quick card flips. The background stays still. Battles and crafting go straight to the result.">В лёгком режиме остаются короткие переходы и быстрый разворот карт. Фон неподвижен. В бою и крафте сразу виден результат.</p>
   <p data-i18n-text="Turn animations off to show results immediately. This does not change sound. The game also respects your device’s reduced motion setting.">Без анимаций результат показывается сразу. Звук не меняется. Игра также учитывает системную настройку уменьшения движения.</p>
-  <div class="settings-options"><button type="button" data-motion-choice="on" data-i18n-text="On">Включены</button><button type="button" data-motion-choice="off" data-i18n-text="Off">Выключены</button></div>
+  <div class="settings-options"><button type="button" data-motion-choice="on" data-i18n-text="Full">Полные</button><button type="button" data-motion-choice="lite" data-i18n-text="Light">Лёгкие</button><button type="button" data-motion-choice="off" data-i18n-text="Off">Выключены</button></div>
  </div>
 </section>
 <section id="settings-invite" class="deck-tool settings-view" aria-labelledby="settings-invite-title" hidden>

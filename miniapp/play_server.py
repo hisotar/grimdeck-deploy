@@ -518,6 +518,7 @@ class Play(Handler):
         files['/hunt.js'] = (WEB/'hunt.js', 'text/javascript')
         files['/season.js'] = (WEB/'season.js', 'text/javascript')
         files['/i18n.js'] = (WEB/'i18n.js', 'text/javascript')
+        files['/effects.js'] = (WEB/'effects.js', 'text/javascript')
         files['/settings.js'] = (WEB/'settings.js', 'text/javascript')
         if path == '/quest-complete.mp3':
             sound = WEB/'the_witcher_3_quests_completed_sound.mp3'

@@ -355,7 +355,7 @@ const HuntUI=(()=>{
   let skipped=false;
   try{
    if(!current||fromNavigation!==navigation||!['battle','hunt'].includes(targetPane()))return;
-   const replay=!motion.matches&&!document.hidden;
+   const replay=!motion.matches&&!motion.lite&&!document.hidden;
    render(true,replay?initial:fight);
    animating=replay;
    const version=navigation+Number(targetPane()==='battle');
