@@ -41,10 +41,21 @@ const SeasonUI=(()=>{
   $('topEndDate').textContent=day.format(ends);$('topEndTime').textContent=t(`${time.format(ends)} МСК`,`${time.format(ends)} MSK`);
   $('topSeason').hidden=false;
   $('topStatus').textContent=data.rows.length?t(`Влияние: +${spin} за крутку, +${task} за задание, +${contract} за заказ.`,`Influence: +${spin} per spin, +${task} per quest, +${contract} per contract.`):t('В этом сезоне пока нет игроков.','No players this season yet.');
+  const me=data.rows.find(p=>p.id===data.me);
+  const self=$('topSelf');
+  self.replaceChildren(node('span',t('Мой профиль','My profile')+'  ›'));
+  if(me){
+   self.prepend(node('span',String(me.rank)),portrait(me.avatar,me.frame));
+   self.append(node('span',number.format(me.influence)),$('profile').querySelector('.influence-icon').cloneNode(true));
+  }
   $('topRows').replaceChildren(...data.rows.map(p=>{
    const li=node('li'), link=node('a',undefined,'season-row');link.href=`#profile/${p.id}`;
    const place=node('span',`#${p.rank}`,'season-place');
-   if(p.rank<=3)place.dataset.podium=String(p.rank);
+   if(p.rank<=3){
+    place.dataset.podium=String(p.rank);
+    place.textContent=p.rank;
+    li.dataset.medal=p.rank;
+   }
    const label=node('span',undefined,'season-identity');
    label.append(node('b',p.name),node('small',universe(p.universe)+(p.id===data.me?t(' · Ты',' · You'):'')));
    const score=node('strong',undefined,'season-score');
@@ -142,7 +153,7 @@ const SeasonUI=(()=>{
   controller=new AbortController();
   const isTop=pane==='tool-rank',status=$(isTop?'topStatus':'profileStatus');
   status.textContent=t('Загрузка…','Loading…');
-  if(isTop){$('topRows').replaceChildren();$('topSeason').hidden=true;}
+  if(isTop){$('topSelf').textContent=t('Мой профиль','My profile');$('topRows').replaceChildren();$('topSeason').hidden=true;}
   else $('profileContent').hidden=true;
   const hash=location.hash, previousIdentity=confirmedIdentity;
   if(!isTop){

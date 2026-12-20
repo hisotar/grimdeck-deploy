@@ -339,8 +339,6 @@ button:not(.tile,.front,.primary,.danger),input,select,.deck-tool .deck-back,.ca
 .hunt-portrait.has-art{min-height:clamp(136px,48vw,208px);overflow:hidden}
 .hunt-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-2;background:#161311}
 /* Let the battle art fill the panel without stretching the source portrait. */
-#huntEnemy .hunt-portrait.has-art{width:100%;aspect-ratio:4/5}
-#huntEnemy .hunt-image{object-fit:cover;object-position:center 35%}
 .hunt-portrait.has-art::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 48%,#100e0bec)}
 .hunt-portrait.has-art .hunt-sigil{display:none}
 #drawChances span{display:block}#drawChances span+span{margin-top:.35em}
@@ -940,4 +938,277 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
  #profileShelf{padding:10px 12px}
  .premium-banner{padding:8px 12px;margin-top:12px}
  #profileMedals span{width:44px;height:44px}
+}
+
+/* Compact chapters */
+:is(#tool-shuffle,#tool-craft,#tool-quests,#tool-rank,#battle,#hunt){
+ --surface:#141e26ed;--space:clamp(10px,2.2cqh,24px);font-variant-numeric:lining-nums;
+ position:relative;display:flow-root;margin:0 0 8px
+}
+:is(#tool-shuffle,#tool-craft,#tool-quests,#tool-rank)>.deck-back{position:absolute;left:0;top:clamp(15px,4cqh,44px);width:40px;margin:0}
+:is(#tool-shuffle,#tool-craft,#tool-quests,#tool-rank)>.deck-back span{position:absolute;clip-path:inset(100%);width:1px}
+:is(#tool-shuffle,#tool-craft,#tool-quests,#tool-rank) h1{
+ margin:clamp(15px,4cqh,44px) 37px 12px;line-height:44px;font-size:clamp(26px,8.4cqw,42px)
+}
+:is(#battle,#tool-shuffle,#tool-craft,#hunt) button.primary{
+ width:100%;min-height:clamp(46px,6.4cqh,60px);margin:0;font:600 clamp(21px,6cqw,28px)/1.12 var(--serif);
+ position:relative;isolation:isolate;border:0;clip-path:var(--cut);color:#ffedd3;
+ background:linear-gradient(150deg,#89613a,#ffe2a5 32%,#7f562a 60%,#dfb77c 90%);box-shadow:none
+}
+:is(#battle,#tool-shuffle,#tool-craft,#hunt) button.primary:before{
+ content:'';position:absolute;inset:2px;clip-path:var(--cut);z-index:-1;
+ background:linear-gradient(145deg,#a52c20,#53090b);box-shadow:inset 0 0 10px #160000
+}
+/* The fan is the resting pose only. The original shuffle timeline owns all other transforms. */
+#shuffleScene{height:clamp(172px,29cqh,315px);background:none;container-type:size}
+#shuffleScene:not([data-phase]) .shuffle-stack i{
+ width:min(30cqw,48cqh);transform-origin:50% 135%;transform:translateY(-9%) rotate(var(--turn,0deg));box-shadow:0 6px 13px #0009
+}
+#shuffleScene:not([data-phase]) i:nth-child(-n+4){background-image:url(/art/mobile/wing.webp)}
+.shuffle-stack i:first-child{--turn:-27deg}
+.shuffle-stack i:nth-child(2){--turn:27deg}
+.shuffle-stack i:nth-child(3){--turn:-14deg}
+.shuffle-stack i:nth-child(4){--turn:14deg}
+#shuffleScene:not([data-phase]) i:nth-child(n+6){display:none}
+#breakInfo{margin:11px 0 var(--space)}
+#tool-shuffle .shuffle-panel{border:none;box-shadow:none;background:none;padding:8px 4px;margin:var(--space) 0}
+.shuffle-panel[aria-labelledby=masteryTitle]{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+#masteryTitle,#shuffleLootTitle{margin:0;font:600 clamp(17px,5cqw,23px) var(--serif);color:var(--ink)}
+#masteryInfo{grid-area:1/2;text-align:right;margin:0;font-size:clamp(10px,3cqw,13px)}
+#masterySteps{grid-column:1/-1}
+#masterySteps li{background:none;box-shadow:none;border:none;border-top:2px solid #34414a;text-align:center;padding:7px}
+#masterySteps li:has(~ [aria-current]){border-color:#a68a52}
+#masterySteps [aria-current]{border-color:#ffd489;color:#ffd489}
+#tool-shuffle .shuffle-panel:last-child{background:var(--surface);border-radius:15px;padding:6px 5px 15px}
+#shuffleLootTitle button{border:none;background:none;box-shadow:none;font:inherit;color:inherit;padding:0 10px}
+#shuffleLoot{grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+#shuffleLoot li{border:none;background:none;font:clamp(11px,3.45cqw,15px) system-ui;color:var(--ink);padding:3px 0}
+#shuffleLoot b{font:clamp(10px,3cqw,13px) system-ui;color:#b9c3cc}
+#shuffleLoot.expanded{grid-template-columns:repeat(2,1fr);gap:10px}
+#shuffleLoot .loot-icon{width:34px;height:36px}
+#shuffleLoot [data-kind^=dust]{--loot-tone:#75c0ff}
+#shuffleLoot [data-kind=spins]{--loot-tone:#ffcf79}
+#shuffleLoot [data-kind=mythic]{--loot-tone:#ff8369}
+
+/* Journal and contract art */
+#questBoard{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.daily-list,.journal-title{grid-column:1/-1}
+.daily-list{background:var(--surface);border-radius:14px;padding:0 13px}
+.journal-title,.daily-task,.hunt-pay,.daily-task small{display:flex;align-items:center}
+.journal-title{margin:var(--space) 0 0;justify-content:space-between;font:600 clamp(19px,5.8cqw,26px) var(--serif)}
+.journal-title small,.daily-task small{font:13px system-ui;color:#bdc6ce}
+.daily-task{text-decoration:none;color:var(--ink);gap:12px;min-height:clamp(60px,8.6cqh,82px);font:600 clamp(17px,5cqw,22px) var(--serif);text-align:left}
+.daily-task+.daily-task,.work-list button+button{border-top:1px solid #ffffff13}
+.daily-task>span:first-child{color:var(--gold);font-size:23px;width:26px;text-align:center}
+.daily-task>div{flex:1;min-width:0}
+.daily-task small{gap:10px;margin-top:5px}
+.daily-task progress{appearance:none;flex:1;min-width:0;height:2px;background:#32404b;border:none}
+.daily-task progress::-webkit-progress-bar{background:#32404b}
+.daily-task progress::-webkit-progress-value{background:#dfbb7c}
+.daily-task progress::-moz-progress-bar{background:#dfbb7c}
+.daily-task.claimed{opacity:.85}
+.daily-task.claimed :is(span,small){color:#abdcb2}
+.hunt-pay{gap:5px;font:15px system-ui;color:#ffda8c}
+.hunt-pay svg{width:21px;height:21px}
+.job-poster{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;text-align:left;min-height:clamp(208px,28cqh,290px);padding:10px;display:flex;flex-direction:column;justify-content:end;background:#19242c}
+.job-poster .media,.job-poster:after{position:absolute;inset:0;z-index:-2}
+.job-poster .media img{transform:scale(1.14);object-position:50% 28%}
+.job-poster:after{content:'';z-index:-1;background:linear-gradient(transparent 24%,#06101a90 46%,#070e14 87%)}
+.job-poster h3{font:600 clamp(20px,6.4cqw,31px)/1 var(--serif);margin:0;text-shadow:0 1px 5px #000;overflow-wrap:anywhere}
+.job-poster .hunt-pay{align-self:start;margin-bottom:auto;background:#081019da;border-radius:6px;padding:3px 6px}
+.job-poster .hunt-strength{color:var(--gold);font:600 clamp(14px,4.1cqw,18px) var(--serif);gap:4px}
+.job-poster .hunt-star{width:14px}
+.job-poster .hunt-preview-stats{display:none}
+.job-poster button{background:linear-gradient(125deg,#86221c,#481110);border:1px solid #bc975c;color:var(--ink);font:600 clamp(15px,4.6cqw,20px) var(--serif)}
+
+/* Hunt */
+.battle-modes{display:flex;justify-content:center;gap:34px}
+.battle-modes a{font:600 22px/44px var(--serif);color:var(--gold);text-decoration:none}
+.battle-modes a+a{color:#bac3cd}
+.battle-modes svg{width:16px;stroke:currentColor;stroke-width:1.6;fill:none}
+#battleHero{min-height:clamp(120px,21cqh,235px);display:grid;place-content:center stretch}
+#battleHero .hunt-link{justify-self:center}
+#battleHero h2{font-size:28px}
+:is(#battleHero,#huntEnemy) .hunt-portrait{
+ height:auto;aspect-ratio:auto;min-height:clamp(145px,23cqh,264px);border:none;border-radius:0;box-shadow:none;
+ text-align:left;justify-items:start;align-content:center;gap:9px;padding:12px var(--pad);margin-inline:calc(-1 * var(--pad));width:auto;background:none
+}
+:is(#battleHero,#huntEnemy) .hunt-portrait:before{
+ content:'';position:absolute;inset:0 0 0 40%;z-index:-1;background:transparent;
+ mask-image:linear-gradient(transparent,#000 18%,#000 72%,transparent)
+}
+:is(#battleHero,#huntEnemy) .hunt-portrait.griffin:before{
+ background:url(/art/mobile/griffin.webp) right center/contain no-repeat;
+ mask-image:linear-gradient(#000 75%,transparent);inset:0 -2% 0 41%
+}
+.hunt-portrait .hunt-sigil{display:none}
+:is(#battleHero,#huntEnemy) .hunt-image{
+ inset:-19% -7% auto auto;width:69%;height:141%;object-fit:cover;object-position:center 14%;background:none;
+ mask-image:radial-gradient(ellipse 55% 36% at 51% 51%,black 36%,transparent 99%)
+}
+:is(#battleHero,#huntEnemy) .hunt-portrait h2{font:600 clamp(22px,7.2cqw,36px)/1 var(--serif);max-width:49%;overflow-wrap:anywhere}
+.hunt-portrait h2 small{display:block;font:14px system-ui;color:var(--gold)}
+.hunt-portrait .hunt-stars{margin-left:7px;vertical-align:middle}
+.foe-stats{font:16px system-ui;color:#ffdc9d}
+.battle-table,#battleContract{padding:0;border:none;background:none;box-shadow:none;margin:0}
+.battle-band,.battle-band+.battle-band{background:#121e27eb;padding:8px;border:0;border-radius:14px;margin:0 -5px 9px}
+.battle-table .threat{background:linear-gradient(110deg,#431d1ee6,#221619);box-shadow:inset 0 0 0 1px #a94d437a}
+.battle-band h2{margin:0 2px 7px;font:600 clamp(18px,5cqw,22px)/1.15 var(--serif);justify-content:start;color:var(--ink);text-transform:none}
+.battle-band h2 small{font:12px system-ui;color:#ffa996}
+.band-total{margin-left:auto;font:13px system-ui;color:#cbd5dc;white-space:nowrap}
+.battle-slots{gap:6px}
+.battle-table .battle-band .battle-slot{
+ height:clamp(92px,13.4cqh,156px);min-height:0;grid-template-rows:1fr auto auto;align-content:end;
+ background:#080e14;border:0;box-shadow:none;padding:2px 2px 6px;isolation:isolate;border-radius:8px
+}
+.battle-slot .card-portrait{position:absolute;inset:0;z-index:-1;width:100%;height:100%;aspect-ratio:auto;border:0;box-shadow:none;overflow:hidden;border-radius:inherit}
+.battle-slot .card-portrait img{object-fit:cover;object-position:50% 31%;transform:scale(1.15)}
+.battle-slot .card-portrait:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 25%,#04090f99 58%,#060b10 98%)}
+.battle-slot>b{grid-row:2;font:600 clamp(13px,4.1cqw,19px)/1 var(--serif);color:var(--ink);text-shadow:0 1px 3px black}
+.battle-stats{grid-row:3;font:clamp(11px,3.2cqw,14px) system-ui}
+.battle-stats span{background:none}
+.battle-table .battle-slot.counter-target{outline:1px solid #ef997b}
+.hunt-actions{margin:5px auto 10px}
+.hunt-actions button{border:none;background:none;box-shadow:none;font:15px system-ui;color:#d9d7d0}
+#autoDeck:before{content:'✧  ';color:var(--gold)}
+#resetDeck:before{content:'↻  ';color:var(--gold)}
+
+/* Recipe selection and shared controls */
+#tool-craft .craft-switch{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-bottom:var(--space)}
+#tool-craft .craft-switch button{font:600 clamp(15px,4.55cqw,21px) var(--serif);background:none;border:none;border-bottom:1px solid #76643d80;border-radius:0;box-shadow:none;padding:0 2px;color:#bfc2c4}
+#tool-craft .craft-switch [aria-pressed=true]{color:#ffd77c;border-color:currentColor}
+.craft-inventory{border:0;margin:0;padding:0}
+#craftInventoryTitle{display:none}
+.work-list,#craftSpinList select,.craft-quantity,.craft-row .craft-material{background:var(--surface);border:0;padding:0 12px;border-radius:14px}
+.work-list button{display:grid;align-items:center;gap:8px;grid-template-columns:auto 1fr auto;width:100%;text-align:left;min-height:clamp(48px,7.2cqh,74px);background:none;border:0;border-radius:0;box-shadow:none;padding:3px 0;font:600 clamp(16px,4.9cqw,22px) var(--serif);color:var(--ink)}
+.work-list button[aria-pressed=true]{color:var(--gold)}
+.work-list small{font:13px system-ui}
+.work-list .depleted:not([aria-pressed=true]){opacity:.62}
+#tool-craft .craft-icon{background:none;border:none;box-shadow:none;width:30px;height:30px;padding:0}
+#tool-craft .craft-list{display:block}
+#tool-craft .craft-row{display:flex;flex-direction:column;text-align:center;border:0;background:none;box-shadow:none;gap:8px;padding:0}
+#craftSpinList select{color:var(--ink);width:100%;height:60px;font-size:16px;border-bottom:1px solid #ffffff15;border-radius:14px 14px 0 0}
+#craftSpinList option{background:#101a22}
+#tool-craft .craft-quantity{width:100%;grid-template-columns:38px minmax(0,1fr) 38px auto auto;gap:5px;padding-block:10px;border-radius:0}
+#tool-craft .craft-quantity button{background:#23323e;color:var(--ink);border:none;box-shadow:none;padding:6px;min-width:36px;font-size:13px}
+#tool-craft .craft-quantity button:is(:first-child,:nth-child(3)){font-size:20px}
+#tool-craft .craft-quantity input{display:block;min-height:30px}
+#tool-craft .craft-quantity output{font:14px system-ui}
+#tool-craft .craft-material{justify-content:center;font-size:14px;width:100%;min-height:44px;margin:0;border-radius:0 0 14px 14px}
+#tool-craft .craft-row>.craft-icon{width:54px;height:54px;margin-top:var(--space)}
+#tool-craft .craft-row strong{font:600 25px var(--serif);color:var(--ink)}
+#tool-craft .craft-row small{font-size:14px;line-height:1.4;max-width:100%}
+#tool-craft .craft-row>.primary{margin-top:var(--space)}
+#tool-craft .craft-row .craft-left{color:var(--muted)}
+#tool-craft .craft-row .craft-material{margin-top:-8px}
+#craftBoostList .work-list{border-radius:14px 14px 0 0}
+#craftBoostList .craft-quantity{border-top:1px solid #ffffff14}
+#craftBoostList .craft-row>.craft-icon{display:none}
+#craftInventory .craft-row{padding-top:var(--space)}
+#tool-craft .craft-receipt:empty{display:none}
+#tool-craft .craft-material.insufficient{color:#ffac9c}
+
+/* Season standings */
+#topSeason{display:flex;align-items:center;justify-content:center;gap:6px 15px;flex-wrap:wrap;background:none;box-shadow:none;border:0;padding:0}
+#topSeason div{padding:0;border:0}
+#topSeason div>span{position:absolute;clip-path:inset(100%);width:1px}
+#topSeason :is(#topMonth,#topDeadline,#topEndTime){font:13px system-ui;color:#ccd3da;background:none;padding:0;justify-content:center}
+#topStatus{font-size:12px;margin:18px 0 10px}
+#topRows{gap:0;background:linear-gradient(#14202af5,#111b22f7),url(/art/mobile/wing.webp) center/cover;border-radius:15px;padding:0 11px}
+#topRows li+li{border-top:1px solid #ffffff10}
+#topRows .season-row{background:none;border:none;border-radius:0;gap:9px;min-height:61px;padding:7px 0;text-align:left;grid-template-columns:28px auto minmax(0,1fr) auto}
+#topRows .season-score{font:14px system-ui;color:#dfdfe0;flex-direction:row-reverse}
+#tool-rank .influence-icon{width:18px;height:18px}
+#tool-rank .season-portrait{width:38px;height:38px}
+#topRows .season-place{font:14px system-ui}
+#topRows .season-identity b{font-size:clamp(16px,4.7cqw,22px)}
+#topRows .season-identity small{font:11px system-ui}
+#topRows [data-medal="1"]{--medal:#f7cb75}
+#topRows [data-medal="2"]{--medal:#c0cedf}
+#topRows [data-medal="3"]{--medal:#df955f}
+#topRows [data-medal] .season-portrait{outline:1px solid var(--medal);outline-offset:1px}
+#topRows [data-podium]{position:relative;isolation:isolate;font:bold 14px/30px Georgia;color:var(--medal)}
+#topRows [data-podium]:before,#topRows [data-podium]:after{content:'';position:absolute;inset:-5px 0 0;background:currentColor;z-index:-1;clip-path:polygon(0 3%,27% 13%,50% 0,73% 13%,100% 3%,92% 24%,50% 18%,8% 24%,8% 29%,50% 23%,92% 29%,85% 75%,50% 100%,15% 75%)}
+#topRows [data-podium]:after{inset:5px 4px 3px;background:#111b22;clip-path:polygon(0 10%,50% 0,100% 10%,90% 69%,50% 100%,10% 69%)}
+#topSelf{position:sticky;bottom:6px;z-index:2;display:flex;margin:14px 0 0;padding:10px 14px;gap:9px;background:linear-gradient(115deg,#551d1e,#221417);border-radius:13px;color:#ffda93;box-shadow:0 6px 0 #080e13,0 -4px 14px #05090dc9}
+#topSelf>span:nth-child(3){margin-right:auto}
+#topSelf>span:first-child,#topSelf>span:nth-child(4){font:14px system-ui}
+#tool-rank .pennants{position:absolute;right:0;top:-8px;width:17%;opacity:.85;pointer-events:none}
+#tool-rank{display:flex;flex-direction:column;min-height:calc(100cqh - var(--hud) - var(--dock) - var(--safe) - var(--foot) - 12px)}
+#topRows{margin-bottom:16px}
+#topSelf{margin-top:auto}
+.stat-icon{width:1.12em;height:1.12em;margin-right:4px}
+.band-total .stat-icon+svg,.foe-stats .stat-icon+svg{margin-left:11px}
+.battle-stats span,.battle-stats .slot-hp,.foe-stats{color:#f7f1e9}
+.daily-task svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linejoin:round;stroke-linecap:round}
+#questBoard.busy-day .daily-task{min-height:clamp(51px,6.75cqh,74px)}
+#questBoard.busy-day .journal-title{margin-top:7px}
+#questBoard.busy-day .job-poster{min-height:clamp(184px,26cqh,250px)}
+#tool-shuffle .shuffle-panel:last-child{margin-bottom:0}
+#shuffleLoot .craft-icon{border:0;box-shadow:none;background:none;width:36px;height:36px;padding:0}
+#shuffleLoot [data-kind=legendary] svg,#shuffleLoot [data-kind=mythic] svg{transform:rotate(-10deg)}
+#tool-craft .craft-switch button:after{display:none}
+#craftSpinList .craft-quantity{padding-block:18px}
+#craftSpinList .craft-material{min-height:55px}
+#craftSpinList .craft-row>.craft-icon{width:80px;height:80px}
+@container (height < 790px){
+ #tool-shuffle .shuffle-panel{margin-top:6px;padding-block:5px}
+ #questBoard .daily-task{min-height:52px}
+ #questBoard .journal-title{margin-top:2px}
+ #questBoard .job-poster{min-height:181px}
+ .battle-table .battle-band .battle-slot{height:clamp(82px,12.5cqh,105px)}
+ #battleHero .hunt-portrait{min-height:clamp(120px,20cqh,157px)}
+ .hunt-actions{margin:0 auto 4px}
+}
+#tool-craft .craft-quantity button:last-child{background:transparent;font-size:12px}
+#tool-craft .craft-quantity input{padding:0}
+#tool-craft .craft-row .craft-material{overflow-wrap:anywhere}
+#tool-shuffle .shuffle-panel[aria-labelledby=masteryTitle]{margin-bottom:0}
+#tool-shuffle .shuffle-panel:last-child{margin-top:10px}
+.battle-band h2:before{font-family:Georgia,serif}
+#battleHero .hunt-portrait,#huntEnemy .hunt-portrait{overflow:hidden}
+#huntEnemy .hunt-portrait{min-height:clamp(132px,21cqh,220px)}
+#battleHero .hunt-portrait.griffin:after,#huntEnemy .hunt-portrait.griffin:after{content:'';position:absolute;inset:78% 0 0 29%;background:radial-gradient(ellipse,#85a4c328,transparent 68%);pointer-events:none}
+@container (width < 360px){
+ #tool-craft .craft-quantity{padding-inline:5px;gap:2px}
+ .daily-task{gap:6px}
+ .battle-slots{gap:4px}
+ .battle-stats{gap:0}
+ .battle-stats span{padding-inline:2px}
+ #tool-rank .season-row{gap:5px}
+ #topSelf{padding-inline:6px;gap:5px}
+}
+
+/* Short webviews keep the main actions on screen; large text can still scroll. */
+#shuffleScene:has(#shuffleReveal:not([hidden])){min-height:240px}
+#questHunt:not([hidden]){margin:0;min-height:40px;padding:4px 12px}
+#tool-quests:has(#questHunt:not([hidden])) .hunt-note{display:none}
+#battleHero>.hunt-link{color:#ffe1ad}
+@container (height < 800px){
+ :is(#tool-shuffle,#tool-craft,#tool-quests)>.deck-back{top:9px}
+ :is(#tool-shuffle,#tool-craft,#tool-quests)>h1{margin:9px 36px 4px}
+ #tool-shuffle .shuffle-panel{margin:6px 0}
+ #tool-shuffle #shuffleScene{height:clamp(145px,calc(100cqh - 520px),240px)}
+ #tool-craft .work-list button{min-height:clamp(44px,6.6cqh,52px)}
+ #tool-craft .craft-quantity{padding-block:5px}
+ #tool-craft .craft-row>.primary{margin-top:5px}
+ #tool-craft .craft-row{gap:6px}
+ #tool-craft .craft-row small{font-size:13px}
+ #tool-craft .craft-row .craft-material{margin-top:-6px}
+ #tool-craft .craft-row strong{font-size:21px}
+}
+@container (height < 690px){
+ #battleHero .hunt-portrait{min-height:108px;gap:5px}
+ .battle-table .battle-band{padding:5px 7px;margin-bottom:5px}
+ #tool-craft .craft-switch{margin-bottom:6px}
+ #tool-craft .craft-row{gap:4px}
+ #tool-craft .craft-row .craft-material{margin-top:-4px;min-height:34px}
+ #tool-craft .craft-row small{font-size:12px}
+ #tool-craft .craft-quantity{padding-block:0}
+ #tool-craft .craft-row>.craft-icon{height:44px;margin-top:8px}
+ #tool-quests .hunt-note{margin:3px 0}
+ #questBoard{gap:6px}
+ #questBoard .daily-task{min-height:46px}
+ #questBoard .daily-task small{margin-top:1px}
+ #questBoard .job-poster{min-height:162px;padding:7px}
 }

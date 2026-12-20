@@ -79,20 +79,54 @@ const HuntUI=(()=>{
   $('questHunt').hidden=!state?.contract;
   const titles={draw:t('Открыть карты','Open cards'),craft:t('Выполнить рецепты','Craft recipes'),break:t('Перетасовать колоду','Shuffle the deck')};
   const notices=state?.board?.notices??[];
-  $('questBoard').replaceChildren(...notices.filter(q=>!q.taken).map(q=>{
-   const isHunt=q.kind==='hunt', complete=!isHunt&&q.goal===q.progress;
-   const paper=node('article',undefined,`quest-paper ${isHunt?'quest-contract':'quest-task'}`);
-   paper.dataset.quest=q.id;
-   if(complete)paper.classList.add('quest-complete');
-   paper.append(node('small',isHunt?t('ЗАКАЗ НА ЧУДОВИЩЕ','MONSTER CONTRACT'):t('ЕЖЕДНЕВНОЕ ЗАДАНИЕ','DAILY QUEST')),node('h2',isHunt?monsterName(q.name):titles[q.kind]),node('b',`◉ ${q.reward} ${I18n.crowns(q.reward)}`,'quest-pay'));
-   if(isHunt){
-    paper.append(button(state.contract?t('Уже взят заказ','Contract already taken'):t('Сорвать заказ','Take contract'),()=>transact('take-contract',0,1,{contract:q.id}),blocked||!!state.contract));
-   }else{
-    const count=node('p',t(`Прогресс: ${q.progress} / ${q.goal}`,`Progress: ${q.progress} / ${q.goal}`));
-    paper.append(count,node('small',complete?t('✓ Выполнено','✓ Complete'):t('Засчитывается автоматически','Tracked automatically')));
+  const tasks=notices.filter(q=>q.kind!=='hunt');
+  const contracts=notices.filter(q=>q.kind==='hunt'&&!q.taken);
+  $('questBoard').classList.toggle('busy-day',tasks.length>3);
+  const daily=node('div',undefined,'daily-list');
+  const heading=(title,summary)=>{
+   const h=node('h2',title,'journal-title');h.append(node('small',summary));return h;
+  };
+  for(const q of tasks){
+   const done=q.goal===q.progress;
+   const task=node(done?'div':'a',undefined,'daily-task');
+   if(!done)task.href={draw:'#home',craft:'#tool-craft',break:'#tool-shuffle'}[q.kind];
+   const mark=node('span',done?'✓':'');
+   if(!done){
+    const source={draw:'nav a[href="#home"]',craft:'nav a[href="#tool-craft"]',break:'.quick-links a[href="#tool-shuffle"]'}[q.kind];
+    mark.append(document.querySelector(source+' svg').cloneNode(true));
    }
-   return paper;
-  }));
+   const copy=node('div',titles[q.kind]);
+   if(done){
+    task.classList.add('claimed');
+    copy.append(node('small',t('Награда получена','Reward received')));
+   }else{
+    const line=node('small'),bar=node('progress');
+    bar.max=q.goal;bar.value=q.progress;bar.setAttribute('aria-label',titles[q.kind]);
+    line.append(bar,q.progress+' / '+q.goal);copy.append(line);
+   }
+   task.append(mark,copy);
+   if(!done)task.append(pay(q.reward));
+   daily.append(task);
+  }
+  const board=$('questBoard');
+  board.replaceChildren();
+  if(tasks.length)board.append(heading(t('На сегодня','Today'),tasks.filter(q=>q.progress===q.goal).length+' / '+tasks.length),daily);
+  if(contracts.length)board.append(heading(t('Заказы на чудовищ','Monster contracts'),state.contract?t('Заказ принят','Accepted'):t('Выбери один','Choose one')));
+  for(const q of contracts){
+   const poster=node('article',undefined,'job-poster');
+   poster.dataset.quest=q.id;
+   const id=monsterArt(q);
+   if(id&&art.has(id))poster.append(media(id,false,false,true));
+   poster.append(pay(q.reward),node('h3',monsterName(q.name)),strength(q,false),
+    button(state.contract?t('Заказ уже взят','Already hunting'):t('Взять заказ','Take contract'),()=>transact('take-contract',0,1,{contract:q.id}),blocked||!!state.contract));
+   board.append(poster);
+  }
+ }
+ function pay(n){
+  const el=node('span','+'+n,'hunt-pay');
+  const coin=document.querySelector('.purse summary svg').cloneNode(true);
+  coin.querySelector('defs')?.remove();coin.removeAttribute('id');
+  el.prepend(coin);el.setAttribute('aria-label',n+' '+I18n.crowns(n));return el;
  }
  function pick(i){
   const selections=slots();pickerSlot=i;
@@ -126,10 +160,23 @@ const HuntUI=(()=>{
   const next=Array.from({length:6},(_,i)=>(i<3?front[i]:rear[i-3])??null);
   transact('save-deck',0,1,{slots:next});
  }
+ function stats(power,life,cls){
+  const el=node('span',undefined,cls);
+  el.append(icon('sword','stat-icon'),power);
+  if(life!=null)el.append(icon('heart','stat-icon'),life);
+  return el;
+ }
  function table(el, units, editable, blocked, target){
   el.replaceChildren(...[t('Фронт · защита','Front · defense'),t('Тыл · атака','Rear · attack')].map((title,row)=>{
    const band=node('div',undefined,'battle-band');
-   const label=node('h2',title);label.dataset.emblem=row?'✦':'⬟';band.append(label);
+   const label=node('h2',row?t('Тыл','Rear'):t('Фронт','Front'));
+   label.title=title;
+   const threatened=editable?state?.contract&&row===Number(contractTactic==='rear'):Number.isInteger(target)&&Math.floor(target/3)===row;
+   band.classList.toggle('threat',!!threatened);
+   label.dataset.emblem=threatened?'◎':row?'⚔︎':'♢';
+   if(threatened)label.append(node('small',t('Под ударом','Targeted')));
+   let power=0,life=0;
+   band.append(label);
    const grid=node('div',undefined,'battle-slots');
    for(let i=row*3;i<row*3+3;i++){
     const unit=units[i], cid=editable?unit:unit?.id, c=cards.get(cid);
@@ -138,8 +185,12 @@ const HuntUI=(()=>{
     if(c){
      const stats=node('small',undefined,'battle-stats');
      const atk=editable?c[3]:unit.atk;
-     const attack=node('span',`⚔ ${i<3?Math.ceil(atk/2):atk}`,'slot-atk');
-     const health=node('span','♥ ','slot-hp');health.append(node('b',editable?c[4]:unit.hp,'unit-hp'));
+     const hp=editable?c[4]:unit.hp;
+     if(hp)power+=row?atk:Math.ceil(atk/2);
+     life+=hp;
+     const attack=node('span',undefined,'slot-atk');
+     attack.append(icon('sword','stat-icon'),i<3?Math.ceil(atk/2):atk);
+     const health=node('span',undefined,'slot-hp');health.append(icon('heart','stat-icon'),node('b',editable?c[4]:unit.hp,'unit-hp'));
      stats.append(attack,health);el.append(cardPortrait(cid,true,true),node('b',c[1]),stats);
      if(i===target)el.classList.add('counter-target');
      if(!editable&&!unit.hp)el.classList.add('defeated');
@@ -147,6 +198,7 @@ const HuntUI=(()=>{
     if(editable)el.setAttribute('aria-label',t(`${title}, слот ${i%3+1}: ${c?.[1]??'выбрать карту'}`,`${title}, slot ${i%3+1}: ${c?.[1]??'choose a card'}`));
     grid.append(el);
    }
+   if(editable)label.append(stats(power,life,'band-total'));
    band.append(grid);return band;
   }));
  }
@@ -161,7 +213,17 @@ const HuntUI=(()=>{
    portrait.append(image);
   }
   portrait.append(node('span','◇','hunt-sigil'));
-  portrait.append(node('h2',monsterName(info.name)),strength(info,info.hp===undefined));
+  if(id==='WIT_R01'){
+   portrait.classList.add('griffin');
+   if(image)image.remove();
+  }
+  if(info.reward)portrait.append(pay(info.reward));
+  const title=node('h2',monsterName(info.name)),tier=strength(info,false);
+  const stars=tier.querySelector('.hunt-stars');
+  if(stars)title.append(stars);
+  else title.append(node('small',tier.firstChild.textContent));
+  const [hp,atk]=legacyHuntStats?.[info.tier]??[];
+  portrait.append(title,stats(info.atk??atk,info.hp===undefined?info.maxHp??hp:null,'foe-stats'));
   if(info.hp!==undefined){
    const health=node('p',t('Здоровье: ','Health: '),'enemy-health');
    health.append(node('b',info.hp,'enemy-hp'),` / ${info.maxHp}`);portrait.append(health);
@@ -179,15 +241,14 @@ const HuntUI=(()=>{
   $('autoDeck').disabled=blocked||!Object.keys(state?.owned??{}).length;
   $('resetDeck').disabled=blocked||!slots().some(Boolean);
   const panel=$('battleContract');
-  panel.replaceChildren(node('p',t('ЗАКАЗ НА ЧУДОВИЩЕ','MONSTER CONTRACT'),'hunt-kicker'));
+  panel.replaceChildren();
+  const hero=$('battleHero');hero.replaceChildren();
   if(!contract){
-   const link=forward(t('На доску объявлений','To the notice board'),'#tool-quests');
-   panel.append(node('p',t('Нет взятого заказа.','No active contract.')),link);
+   const link=forward(t('Выбрать заказ','Choose a contract'),'#tool-quests');
+   hero.append(node('h2',t('Охота на чудовищ','Monster hunt')),link);
    if(fight&&fight.status!=='active')panel.append(forward(t('Итог последнего боя','Last battle result'),'#hunt'));
   }else{
-   panel.append(enemy(contract),node('p',t(`Награда: ◉ ${contract.reward}`,`Reward: ◉ ${contract.reward}`), 'hunt-note'));
-   const targetsRear=contractTactic==='rear';
-   panel.append(node('p',targetsRear?t('Целится в тыл','Targets the rear'):t('Давит на фронт','Targets the front'),'hunt-note'));
+   hero.append(enemy(contract));
    if(fight?.status==='active'){
     panel.append(forward(t('Продолжить охоту','Continue hunting'),'#hunt'));
    }else{
@@ -296,6 +357,9 @@ const HuntUI=(()=>{
    if(paper&&!$('tool-quests').hidden){
     DrawSound.cue('paper');
     if(!motion.matches)await paper.animate?.([{transform:'none',opacity:1},{transform:'translate(24px,-28px) rotate(13deg)',opacity:0}],{duration:290,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
+   }
+   if(navigation===fromNavigation&&targetPane()==='tool-quests'&&state.contract?.id===out.taken){
+    refresh();await go('battle');
    }
   }else if(op.kind==='auto-hunt'){
    await playBattle(out,fromNavigation);

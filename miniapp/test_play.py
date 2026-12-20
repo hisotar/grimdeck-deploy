@@ -696,7 +696,7 @@ class FullGame(unittest.TestCase):
         for asset in ('mobile/GrimDeck_card_back.webp', 'mobile/witcher-icon.png', 'card-frame.webp'):
             status, _, cache, _ = get('/art/' + asset)
             self.assertEqual((status, cache), (200, 'public, max-age=86400'))
-        for name in ('valley', 'wolf', 'wing'):
+        for name in ('valley', 'wolf', 'wing', 'griffin'):
             status, mime, cache, data = get(f'/art/mobile/{name}.webp')
             self.assertEqual((status, mime, cache), (200, 'image/webp', 'public, max-age=86400'))
             self.assertEqual(data[8:12], b'WEBP')

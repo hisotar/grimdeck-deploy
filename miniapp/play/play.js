@@ -189,15 +189,6 @@ const loot=[
 ];
 const percent=new Intl.NumberFormat(I18n.locale,{maximumFractionDigits:2});
 const svgNS='http://www.w3.org/2000/svg';
-const lootRows=loot.map(([kind,label,d])=>{
- const icon=document.createElementNS(svgNS,'svg'), path=document.createElementNS(svgNS,'path');
- icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('class','loot-icon');icon.dataset.kind=kind;icon.setAttribute('aria-hidden','true');
- path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');
- path.setAttribute('stroke-width','1.4');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');
- icon.append(path);
- const item=node('li'), chance=node('b','—');item.dataset.kind=kind;item.append(icon,node('span',label),chance);$('shuffleLoot').append(item);
- return [kind,chance];
-});
 // Separate silhouettes and two metal tones keep the emblems readable at 32 px.
 const craftIcons={
  spins:['M4 10 11 4l17 14-6 8Z M3 13h26v4a2.5 2.5 0 0 0 0 5v5H3v-5a2.5 2.5 0 0 0 0-5Z','M5 15h22M5 25h22M11 16v8M20 16l1.2 2.8L24 20l-2.8 1.2L20 24l-1.2-2.8L16 20l2.8-1.2Z'],
@@ -206,6 +197,33 @@ const craftIcons={
  arena:['M5 6 16 3l11 3v9c0 6-4 11-11 15C9 26 5 21 5 15Z','M8 8l8-2 8 2v7c0 5-3 9-8 12-5-3-8-7-8-12Z M13 21l8-11-4 1-6 8m-1-2 5 4m-3-2-2 3'],
  arenaHealth:['M5 6 16 3l11 3v9c0 6-4 11-11 15C9 26 5 21 5 15Z','M8 8l8-2 8 2v7c0 5-3 9-8 12-5-3-8-7-8-12Z M16 21l-5-5c-3-4 2-7 5-3 3-4 8-1 5 3Z']
 };
+function rewardIcon(kind,d){
+ const svg=document.createElementNS(svgNS,'svg');
+ svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('class','loot-icon');svg.dataset.kind=kind;svg.setAttribute('aria-hidden','true');
+ if(kind.startsWith('dust')){
+  const stones=kind==='dust'?[]:kind==='dust2'?[-32,32]:[-58,58,-28,28];
+  for(const angle of [...stones,0]){
+   const stone=materialIcon('dust');
+   const group=document.createElementNS(svgNS,'g');
+   group.setAttribute('transform',`rotate(${angle} 16 28) translate(0 ${angle?7:0}) scale(1 ${angle ? .76 : 1})`);
+   group.append(...stone.children);svg.append(group);
+  }
+ }else{
+  const path=document.createElementNS(svgNS,'path');
+  svg.setAttribute('viewBox','0 0 24 24');
+  path.setAttribute('d',d);path.setAttribute('fill',kind==='legendary'?'#533b18':'#4e1414');
+  path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.35');svg.append(path);
+ }
+ return svg;
+}
+const lootRows=loot.map(([kind,label,d])=>{
+ const icon=kind==='spins'?craftIcon('spins'):rewardIcon(kind,d);
+ const item=node('li'), chance=node('b','—');item.dataset.kind=kind;
+ const short={dust:'1–5',dust2:'×2',dust10:'×10',spins:'×3',legendary:I18n.text('Лег.','Leg.'),mythic:I18n.text('Миф.','Myth.')};
+ item.title=label;
+ item.append(icon,node('span',short[kind]),chance);$('shuffleLoot').append(item);
+ return [kind,chance];
+});
 const boostInfo={draw:[I18n.text('Талисман удачи','Lucky Talisman'),I18n.text('×1,5 к шансу легендарных и мифических · 10 круток','×1.5 legendary and mythic odds · 10 spins')],shuffle:[I18n.text('Печать мастерства','Seal of Mastery'),I18n.text('Повышает мастерство на 1 уровень на следующие 4 перетасовки','Raises mastery by 1 level for the next 4 shuffles')],arena:[I18n.text('Руна атаки','Attack Rune'),I18n.text('+1 к атаке на арене','+1 attack in the arena')],arenaHealth:[I18n.text('Руна здоровья','Health Rune'),I18n.text('+1 к здоровью на арене','+1 health in the arena')]};
 const arenaRunes=new Set(['arena','arenaHealth']);
 const materialNames={C:['обычная','обычные','обычных'],R:['редкая','редкие','редких'],E:['эпическая','эпические','эпических'],L:['легендарная','легендарные','легендарных'],M:['мифическая','мифические','мифических']};
@@ -235,11 +253,33 @@ function materialIcon(kind){
 const recipeRows=[], inventoryRows=[];
 let craftLimit=1;
 function buildCraft(){
+ const t=I18n.text;
+ const select=node('select');
+ select.setAttribute('aria-label',t('Материал','Material'));
+ const spinList=$('craftSpinList'), boostList=$('craftBoostList'), store=$('craftInventory');
+ const recipes=node('div',undefined,'work-list'), items=node('div',undefined,'work-list');
+ boostList.append(recipes);store.append(items);
+ spinList.append(select);
+ select.onchange=()=>{
+  for(const entry of recipeRows)if(!entry.recipe.boost)entry.row.hidden=entry.option!==select.selectedOptions[0];
+ };
+ function choice(list,box,boost){
+  const pick=node('button'),summary=node('small');
+  pick.append(craftIcon(boost),node('span',boostInfo[boost][0]),summary);
+  pick.type='button';
+  pick.onclick=()=>{
+   for(const other of list.children)other.setAttribute('aria-pressed',String(other===pick));
+   for(const sibling of list.parentElement.children)if(sibling!==list)sibling.hidden=sibling!==box;
+  };
+  const first=!list.childElementCount;
+  pick.setAttribute('aria-pressed',String(first));box.hidden=!first;
+  list.append(pick);return summary;
+ }
  for(const [key,recipe] of Object.entries(craftRecipes)){
   const id=Number(key), {boost}=recipe, row=node('div',undefined,'craft-row craft-recipe');
   const copy=node('div'), title=node('strong',craftTitle(recipe)), amount=node('span');
   const material=node('small',undefined,'craft-material');material.append(materialIcon(recipe.material),amount);
-  copy.append(title,material);if(boost)copy.append(node('small',boostInfo[boost][1]));
+  copy.append(title);if(boost)copy.append(node('small',boostInfo[boost][1]));
   const controls=node('div',undefined,'craft-quantity');
   const count=node('input'), max=node('button',I18n.text('Макс.','Max')), reset=node('button',I18n.text('Сброс','Reset'));
   count.type='range';count.min='1';count.max='1';count.step='1';count.value='1';
@@ -250,33 +290,59 @@ function buildCraft(){
   const button=node('button',I18n.text('Создать','Craft'),'primary craft-submit');button.type='button';
   button.setAttribute('aria-label',I18n.text(`Создать: ${title.textContent}`,`Craft: ${title.textContent}`));
   const receipt=node('small',undefined,'craft-receipt');receipt.setAttribute('role','status');
-  const entry={recipe,id,amount,material,title,count,quantity,max,reset,button,receipt,limit:0};
+  const entry={recipe,id,row,amount,material,title,count,quantity,max,reset,button,receipt,limit:0};
   count.oninput=()=>updateRecipe(entry,busy||!!pending);
   count.onkeydown=e=>{if(e.key==='Enter'&&!button.disabled){e.preventDefault();button.click();}};
   max.onclick=()=>{count.value=entry.limit;updateRecipe(entry,busy||!!pending);};
   reset.onclick=()=>{count.value='1';updateRecipe(entry,busy||!!pending);};
   button.onclick=()=>{const n=Number(count.value);count.blur();transact('craft',id,n);};
-  controls.append(count,quantity,max,reset);row.append(craftIcon(boost||'spins'),copy,button,controls,receipt);
+  const step=delta=>{
+   const control=node('button',delta>0?'+':'−');control.type='button';
+   control.setAttribute('aria-label',delta>0?t('Увеличить','Increase'):t('Уменьшить','Decrease'));
+   control.onclick=()=>{count.value=Number(count.value)+delta;count.oninput();};
+   return control;
+  };
+  entry.less=step(-1);entry.more=step(1);
+  const slider=node('div');slider.append(quantity,count);
+  controls.append(entry.less,slider,entry.more,max,reset);
+  const remaining=node('small',undefined,'craft-left');
+  entry.remaining=remaining;
+  row.append(controls,material,craftIcon(boost||'spins'),copy,remaining,button,receipt);
+  if(boost)choice(recipes,row,boost).textContent=t(recipe.cost+' пыли',recipe.cost+' dust');
+  else{
+   entry.option=node('option');entry.option.value=key;
+   row.hidden=!!select.length;
+   select.append(entry.option);
+  }
   $(boost?'craftBoostList':'craftSpinList').append(row);recipeRows.push(entry);
   if(boost){
    const item=node('div',undefined,'craft-row'), info=node('div'), status=node('small');
-   const activate=node('button',I18n.text('Активировать','Activate'));activate.type='button';activate.setAttribute('aria-label',I18n.text(`Активировать: ${boostInfo[boost][0]}`,`Activate: ${boostInfo[boost][0]}`));activate.onclick=()=>transact('activate-boost',id);
-   info.append(node('strong',boostInfo[boost][0]),status);item.append(craftIcon(boost),info,activate);$('craftInventory').append(item);
-   inventoryRows.push({boost,status,button:activate});
+   const activate=node('button',I18n.text('Применить','Activate'),'primary');activate.type='button';activate.setAttribute('aria-label',I18n.text(`Активировать: ${boostInfo[boost][0]}`,`Activate: ${boostInfo[boost][0]}`));activate.onclick=()=>transact('activate-boost',id);
+   info.append(node('strong',boostInfo[boost][0]),node('small',boostInfo[boost][1]),status);item.append(craftIcon(boost),info,activate);$('craftInventory').append(item);
+   inventoryRows.push({boost,status,button:activate,summary:choice(items,item,boost)});
   }
  }
 }
-function updateRecipe({recipe,amount,material,title,count,quantity,max,reset,button,limit,have},blocked){
+function updateRecipe({option,less,more,remaining,recipe,amount,material,title,count,quantity,max,reset,button,limit,have},blocked){
  const n=Number(count.value), cost=recipe.cost*n, adjectives=materialNames[recipe.material];
  title.textContent=craftTitle(recipe,n);
+ if(option){
+  const label=recipe.material==='dust'?I18n.text('Пыль','Dust'):I18n.text('Повторы','Duplicates')+' · '+rarities[recipe.material][0];
+  const text=label+' — '+have;
+  if(option.textContent!==text)option.textContent=text;
+ }
+ less.disabled=blocked||n<=1;more.disabled=blocked||n>=limit;
+ remaining.textContent=limit?I18n.text('Останется ','Remaining ')+(have-cost):I18n.text('Не хватает ресурсов','Insufficient materials');
+ button.textContent=recipe.boost?I18n.text('Создать','Craft')+(n>1?' ×'+n:''):I18n.text('Создать '+spinLabel(n*recipe.spins).replace('крутка','крутку'),'Craft '+spinLabel(n*recipe.spins));
  const name=adjectives?`${plural(cost,...adjectives)} ${plural(cost,'повторка','повторки','повторок')}`:'пыли';
  const materialEn=adjectives?`${rarities[recipe.material][0].toLowerCase()} ${cost===1?'duplicate':'duplicates'}`:'dust';
- amount.textContent=I18n.text(`${cost} ${name} · есть ${have}`,`${cost} ${materialEn} · have ${have}`);
+ amount.textContent=I18n.text(`Стоимость: ${cost} ${name}`,`Cost: ${cost} ${materialEn}`);
  material.classList.toggle('insufficient',!limit);
- quantity.value=`×${n}`;
+ quantity.value=limit?`${n} / ${limit}`:'—';
  count.disabled=blocked||limit<=1;
  reset.disabled=blocked||n===1;max.disabled=blocked||n>=limit;
  button.disabled=blocked||!limit;
+ button.setAttribute('aria-label',button.textContent+' · '+title.textContent+' · '+amount.textContent);
 }
 function refreshCraft(blocked){
  if(craftRecipes&&!recipeRows.length)buildCraft();
@@ -294,8 +360,10 @@ function refreshCraft(blocked){
   entry.limit=limit;
   updateRecipe(entry,blocked);
  }
- for(const {boost,status,button} of inventoryRows){
+ for(const {boost,status,button,summary} of inventoryRows){
   const n=inventory[boost]||0, left=active[boost]||0;
+  summary.textContent='× '+n;
+  summary.parentElement.classList.toggle('depleted',!n&&!left);
   status.textContent=I18n.text(`В запасе: ${n}${arenaRunes.has(boost)?' · Арена ещё не открыта':left?` · Осталось применений: ${left}`:''}`,`In stock: ${n}${arenaRunes.has(boost)?' · Arena not open yet':left?` · Uses left: ${left}`:''}`);
   button.disabled=blocked||!n||!!left||arenaRunes.has(boost);
  }
@@ -317,19 +385,36 @@ function refreshCraft(blocked){
  }
  chances.hidden=!drawOdds;
 }
-for(const [id,isBoost] of [['craftSpinTab',false],['craftBoostTab',true]])$(id).onclick=()=>{
- $('craftSpinTab').setAttribute('aria-pressed',String(!isBoost));$('craftBoostTab').setAttribute('aria-pressed',String(isBoost));
- $('craftSpinList').hidden=isBoost;$('craftBoostList').hidden=!isBoost;
+const workTabs=['craftSpinTab','craftBoostTab','craftStoreTab'].map(id=>$(id));
+for(const tab of workTabs)tab.onclick=()=>{
+ for(const other of workTabs)other.setAttribute('aria-pressed',String(tab===other));
+ $('craftSpinList').hidden=tab!==workTabs[0];
+ $('craftBoostList').hidden=tab!==workTabs[1];
+ $('craftInventory').parentElement.hidden=tab!==workTabs[2];
 };
+const lootToggle=node('button',I18n.text('Возможные награды','Possible rewards')+'  ›');
+lootToggle.setAttribute('aria-expanded','false');
+lootToggle.setAttribute('aria-controls','shuffleLoot');
+lootToggle.onclick=()=>{
+ const expanded=$('shuffleLoot').classList.toggle('expanded');
+ lootToggle.setAttribute('aria-expanded',String(expanded));
+ for(const li of $('shuffleLoot').children){
+  const text=li.querySelector('span');
+  text.dataset.short??=text.textContent;
+  text.textContent=expanded?li.title:text.dataset.short;
+ }
+};
+$('shuffleLootTitle').replaceChildren(lootToggle);
 function refreshShuffle(blocked){
  const now=clock(), wait=Math.ceil(Math.max(0,shuffleReadyAt-now)/60);
- $('breakInfo').textContent=wait?I18n.text(`Следующая через ${Math.floor(wait/60)} ч ${wait%60} мин.`,`Next in ${Math.floor(wait/60)}h ${wait%60}m.`):I18n.text('Готово к перетасовке. Повторы не нужны.','Ready to shuffle. No duplicates needed.');
+ $('breakInfo').textContent=wait?I18n.text(`Следующая через ${Math.floor(wait/60)} ч ${wait%60} мин.`,`Next in ${Math.floor(wait/60)}h ${wait%60}m.`):I18n.text('Раз в 2 часа  ·  Повторы не нужны','Every 2 hours  ·  No duplicates needed');
  $('break').disabled=blocked||!!wait;
  if(!shuffleMastery)return;
  const expired=now>=shuffleMastery.resetsAt, count=expired?0:shuffleMastery.count, level=expired?1:shuffleMastery.level;
  [...$('masterySteps').children].forEach((step,i)=>{if(i+1===level)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current');});
  const boosted=(state.activeBoosts?.shuffle||0)>0, effective=level+Number(boosted);
- $('masteryInfo').textContent=I18n.text(`Сегодня: ${count} · Следующая: мастерство ×${effective}${boosted?` (временный уровень ${roman(effective)})`:''} · Сброс в 00:00 UTC`,`Today: ${count} · Next: mastery ×${effective}${boosted?` (temporary level ${roman(effective)})`:''} · Resets at 00:00 UTC`);
+ $('masteryInfo').textContent=I18n.text(`Сегодня: ${count} · Сброс в 03:00 МСК`,`Today: ${count} · Resets 00:00 UTC`);
+ $('masteryTitle').textContent=I18n.text('Мастерство','Mastery')+(boosted?' '+roman(effective):'');
  const {weights}=shuffleMastery, total=Object.values(weights).reduce((sum,weight)=>sum+weight,0);
  for(const [kind,chance] of lootRows){
   const points=kind==='dust'?10000-total*effective:weights[kind]*effective;
