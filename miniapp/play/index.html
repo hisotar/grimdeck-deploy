@@ -26,6 +26,10 @@ main[inert]{visibility:hidden;pointer-events:none}
 html[data-motion="off"] #startup{transition:none}html[data-motion="off"] .startup-orbit{animation:none}
 #startup{background:linear-gradient(#060c1326,#070c10c9),#090f14 url(/art/mobile/valley.webp) center top/100% 100% no-repeat}
 .startup-frame{border-color:#d6b57647}.startup-frame i{border-color:#e6c58b}.startup-name{color:#fff2df;font-weight:500;letter-spacing:.02em}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) .startup-content{animation:seal-in .42s cubic-bezier(.2,.78,.25,1)}
+ @keyframes seal-in{from{opacity:.32;transform:translateY(7px) scale(.98)}}
+}
 </style>
 <link rel="preload" href="/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link id="gameStyle" rel="stylesheet" href="/play.css" media="print" fetchpriority="high" onload="this.media='all'" onerror="this.dataset.failed='true'">
@@ -164,9 +168,8 @@ const grimBoot=(()=>{
  <section id="tool-shuffle" class="deck-tool" aria-label="Перетасовка" hidden data-i18n-aria-label="Shuffle">
   <a class="deck-back" href="#home"><svg class="deck-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 data-i18n-text="Shuffle">Перетасовка</h1>
   <div id="shuffleScene" class="shuffle-scene" aria-hidden="true">
-   <div class="shuffle-stack"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="shuffle-stack"><i></i><i></i><i></i><i></i><i></i></div>
    <div id="shuffleRing" class="shuffle-ring"></div>
-   <div id="shuffleAir" class="shuffle-air"></div>
    <div id="shuffleContact" class="shuffle-contact"></div>
    <div id="shuffleReveal" class="shuffle-reveal" hidden></div>
   </div>
@@ -266,6 +269,7 @@ const grimBoot=(()=>{
  <section id="hunt" class="deck-tool" aria-label="Охота" hidden data-i18n-aria-label="Hunt">
   <a class="deck-back" href="#battle"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Battle">Бой</span></a>
   <div id="huntEnemy"></div>
+  <button type="button" id="skipReplay" hidden data-i18n-text="Skip replay">К итогу</button>
   <div id="huntOutcome" role="status" aria-atomic="true"></div>
   <a id="huntReturn" class="hunt-link" href="#battle" hidden><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Return to battle">Вернуться к бою</span></a>
   <p id="huntIntent" class="hunt-intent" hidden></p><div id="huntDeck" class="battle-table"></div>

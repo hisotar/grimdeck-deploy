@@ -63,6 +63,8 @@ const SeasonUI=(()=>{
    score.setAttribute('aria-label',t(`Влияние: ${p.influence}`,`Influence: ${p.influence}`));
    link.append(place,portrait(p.avatar,p.frame),label,score);li.append(link);return li;
   }));
+  dealIn($('topRows'),'li');
+  liftIn(self);
  }
  function setEditing(mode){editing=mode;renderEditor();$('profileEditor').querySelector('input, button')?.focus();}
  function renderEditor(){
@@ -144,7 +146,7 @@ const SeasonUI=(()=>{
   medals(p);
   $('profilePremium').hidden=!p.mine;
   $('profilePremium').querySelector('small').textContent=p.premiumUntil?t(`Активен до ${day.format(p.premiumUntil*1000)}`,`Active until ${day.format(p.premiumUntil*1000)}`):t('Неактивен','Inactive');
-  renderEditor();$('profileContent').hidden=false;
+  renderEditor();$('profileContent').hidden=false;liftIn($('profileContent'));
  }
  async function open(pane){
   controller?.abort();const version=++request;

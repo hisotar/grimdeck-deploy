@@ -69,7 +69,9 @@ const HuntUI=(()=>{
      toast.textContent=t(`Задание выполнено · +${coins} ${unit}`,`Quest complete · +${coins} ${unit}`);
      toast.classList.add('shown');
      DrawSound.quest();
-     await pause(3300);toast.classList.remove('shown');toast.textContent='';
+     await pause(2650);
+     await accent(toast,[{opacity:1},{opacity:0,translate:'0 -6px'}],170)?.finished.catch(()=>{});
+     toast.classList.remove('shown');toast.textContent='';
      if(rewards.length)await pause(220);
     }
    }finally{rewardPlaying=false;}
@@ -204,13 +206,16 @@ const HuntUI=(()=>{
  }
  function enemy(info){
   const portrait=node('div',undefined,'hunt-portrait');
+  const figure=node('div',undefined,'hunt-figure');
+  figure.setAttribute('aria-hidden','true');
+  portrait.append(figure);
   const id=monsterArt(info);
   const image=id&&art.has(id)?media(id,false,true).querySelector('img'):null;
   if(image){
    portrait.classList.add('has-art');
    image.className='hunt-image';
    image.onerror=()=>{image.remove();portrait.classList.remove('has-art');};
-   portrait.append(image);
+   figure.append(image);
   }
   portrait.append(node('span','◇','hunt-sigil'));
   if(id==='WIT_R01'){
@@ -284,59 +289,86 @@ const HuntUI=(()=>{
   o.textContent=won?t(`Заказ выполнен · +${fight.monster.reward} ◉`,`Contract complete · +${fight.monster.reward} ◉`):t('Заказ провален','Contract failed');
  }
  function animateOutcome(fight){
-  if(fight.status!=='active'&&!motion.matches)$('huntOutcome').animate?.([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:330});
+  if(fight.status!=='active')accent($('huntOutcome'),[
+   {opacity:0,transform:'translateY(7px) scale(.96)'},{opacity:1,transform:'scale(1.015)',offset:.65},{transform:'none'}
+  ],390);
  }
  function impact(target, counter, damage){
   const fx=node('span',undefined,`hunt-impact ${counter?'hunt-impact-counter':''}`);
   fx.setAttribute('aria-hidden','true');fx.append(node('b',`−${damage}`));target.append(fx);
-  setTimeout(()=>fx.remove(),440);
+  setTimeout(()=>fx.remove(),520);
  }
  async function animateHit(event, viewing){
   if(!viewing())return;
   const el=$('huntDeck').querySelector(`[data-slot="${event.slot}"]`), monster=$('huntEnemy').firstElementChild;
   if(!el||!monster)return;
   const counter=event.unitHp!==undefined;
-  const mover=counter?monster:el, target=counter?(el.querySelector('.card-portrait')||el):monster;
-  let contact='none', approach;
+  const mover=counter?monster:el, target=counter?el:monster;
+  // Move only the illustration, leaving the opponent's name, reward and HP fixed.
+  const figure=monster.querySelector('.hunt-figure');
+  // The streak is positioned in hunt coordinates, so a scroll cannot detach it from the two actors.
+  const board=$('hunt'), line=node('i',undefined,'strike-trail');
+  const box=board.getBoundingClientRect();
+  const a=mover.getBoundingClientRect(), b=target.getBoundingClientRect();
+  const x=a.left+a.width*(counter ? .68 : .5), y=a.top+a.height*.5;
+  const dx=b.left+b.width*(counter ? .5 : .68)-x, dy=b.top+b.height*.5-y;
+  const distance=Math.max(1,Math.hypot(dx,dy)), angle=Math.atan2(dy,dx);
+  const shift=(length,scale)=>`translate(${length*dx/distance}px,${length*dy/distance}px) scale(${scale})`;
   if(!motion.matches){
-   const a=mover.getBoundingClientRect(), b=target.getBoundingClientRect();
-   const x=b.left+b.width/2-a.left-a.width/2, y=b.top+b.height/2-a.top-a.height/2;
-   contact=`translate(${x}px,${y}px) scale(${counter ? .36 : .82})`;
-   approach=mover.animate?.([
-    {transform:'none',zIndex:6},
-    {transform:`translate(${-x*.04}px,${counter?-9:8}px) rotate(${counter?4:-5}deg)`,zIndex:6,offset:.32},
-    {transform:contact,zIndex:6}
-   ],{duration:counter?235:200,fill:'forwards',easing:'cubic-bezier(.56,.04,.73,.68)'});
-   await approach?.finished.catch(()=>{});
+   if(counter)line.classList.add('retaliate');
+   Object.assign(line.style,{left:x-box.left+'px',top:y-box.top+'px',width:distance+'px',rotate:angle+'rad'});
+   board.append(line);
+   const flight=counter?215:162;
+   const lunge=(counter?figure:el).animate?.([
+    {transform:'none'},{offset:.23,transform:shift(-4,.99),easing:'ease-in'},
+    {offset:.56,transform:shift(counter?9:18,1.045),easing:settleEase},{transform:'none'}
+   ],{duration:flight+135});
+   const trail=line.animate?.([
+    {opacity:0,transform:'scaleX(.01)'},{opacity:.96,offset:.55},
+    {opacity:1,transform:'scaleX(1)'}
+   ],{duration:flight,easing:'cubic-bezier(.55,0,.85,.58)'});
+   const cancel=()=>{trail?.cancel();lunge?.cancel();};
+   stopScene=cancel;
+   try{await trail?.finished.catch(()=>{});}
+   finally{line.remove();if(stopScene===cancel)stopScene=null;}
   }
-  approach?.cancel();
   if(!viewing())return;
   if(counter){el.querySelector('.unit-hp').textContent=event.unitHp;el.classList.toggle('defeated',!event.unitHp);}
   else monster.querySelector('.enemy-hp').textContent=event.monsterHp;
   DrawSound.cue(counter?'hunt-counter':'hunt-hit');
   if(!motion.matches){
    impact(target,counter,event.damage);
-   target.animate?.([{transform:'none'},{transform:`translate(${counter?4:-4}px,${counter?5:-3}px) rotate(${counter?4:-2}deg)`,offset:.22},{transform:'none'}],{duration:210});
-   await mover.animate?.([{transform:contact,zIndex:6},{transform:'none',zIndex:6}],{duration:counter?240:160,easing:'ease-out'}).finished.catch(()=>{});
+   const recoil=(counter?el:figure).animate?.([
+    {transform:'none'},{transform:shift(counter?6:4,.975),offset:.2},
+    {transform:shift(-2,1),offset:.6},{transform:'none'}
+   ],{duration:counter?200:138,easing:'ease-out'});
+   const cancel=()=>recoil?.cancel();
+   stopScene=cancel;
+   try{await recoil?.finished.catch(()=>{});}
+   finally{if(stopScene===cancel)stopScene=null;}
   }
  }
  async function playBattle(out, fromNavigation){
   const fight=state.fight, {initial,rounds}=out.battle;
   // A retried receipt may describe an older battle than the current state.
-  const current=fight?.id===initial.id;
+  const current=fight?.id===initial.id,skip=$('skipReplay');
+  let skipped=false;
   try{
    if(!current||fromNavigation!==navigation||!['battle','hunt'].includes(targetPane()))return;
-   const replay=!motion.matches;
+   const replay=!motion.matches&&!document.hidden;
    render(true,replay?initial:fight);
    animating=replay;
    const version=navigation+Number(targetPane()==='battle');
    if(targetPane()==='battle')await go('hunt');
-   const viewing=()=>navigation===version&&targetPane()==='hunt'&&!motion.matches;
+   const viewing=()=>!skipped&&!document.hidden&&navigation===version&&targetPane()==='hunt'&&!motion.matches;
    if(!replay||!viewing())return;
+   skip.hidden=false;
+   skip.onclick=()=>{skipped=true;stopScene?.();};
    const status=$('huntOutcome');
    status.className='hunt-round';
    for(const [i,events] of rounds.entries()){
     if(!viewing())break;
+    liftIn(status);
     status.textContent=t(`Раунд ${initial.turn+i+1}`,`Round ${initial.turn+i+1}`);
     for(const event of events){
      if(!viewing())break;
@@ -344,6 +376,7 @@ const HuntUI=(()=>{
     }
    }
   }finally{
+   skip.onclick=null;skip.hidden=true;
    animating=false;renderKey='';refresh();
    if(current){
     showRewards(out.questRewards);
@@ -356,7 +389,7 @@ const HuntUI=(()=>{
    const paper=[...$('questBoard').children].find(el=>el.dataset.quest===out.taken);
    if(paper&&!$('tool-quests').hidden){
     DrawSound.cue('paper');
-    if(!motion.matches)await paper.animate?.([{transform:'none',opacity:1},{transform:'translate(24px,-28px) rotate(13deg)',opacity:0}],{duration:290,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
+    if(!motion.matches)await paper.animate?.([{transform:'none',opacity:1},{transform:'translateY(-12px) scale(.95)',opacity:0}],{duration:190,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
    }
    if(navigation===fromNavigation&&targetPane()==='tool-quests'&&state.contract?.id===out.taken){
     refresh();await go('battle');
