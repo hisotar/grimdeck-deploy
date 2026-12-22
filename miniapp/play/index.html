@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head>
-<meta name="application-version" content="2.1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141311"><title data-i18n-text="GrimDeck — The Continent">GrimDeck — Континент</title>
+<meta name="application-version" content="2.2"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141311"><title data-i18n-text="GrimDeck — The Continent">GrimDeck — Континент</title>
 <!-- The splash must paint even while the game stylesheet and scripts are still downloading. -->
 <script>try{const m=localStorage.getItem("grimdeck.motion");if(m==="off"||m==="lite")document.documentElement.dataset.motion=m;}catch{}</script>
 <style>
@@ -193,36 +193,7 @@ const grimBoot=(()=>{
  <section id="tool-craft" class="deck-tool" aria-label="Крафт" hidden data-i18n-aria-label="Crafting">
   <a class="deck-back" href="#home"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 data-i18n-text="Crafting">Крафт</h1>
   <div id="craftOverlay" class="craft-overlay" aria-hidden="true" hidden><div id="craftBench" class="craft-bench">
-   <svg class="bench-tools" viewBox="0 0 300 170" preserveAspectRatio="none" aria-hidden="true">
-    <g stroke-linecap="round" stroke-linejoin="round">
-     <g transform="rotate(-19 32 113)">
-      <path d="M26 146l4-37Q14 98 23 83l8 16h6l6-16q9 16-5 26l3 37m-9-30-12 29" fill="none" stroke="#291c16" stroke-width="6"/>
-      <path d="M26 146l4-37Q14 98 23 83l8 16h6l6-16q9 16-5 26l3 37m-9-30-12 29" fill="none" stroke="#9d8161" stroke-width="3"/>
-      <circle cx="34" cy="107" r="3" fill="#c4a57a" stroke="#493022"/>
-     </g>
-     <g transform="rotate(26 263 129)">
-      <path d="M261 132v-28l2-8 2 8v28" fill="#b79c76" stroke="#38271d"/>
-      <rect x="259" y="122" width="8" height="35" rx="4" fill="#765037" stroke="#372017" stroke-width="2"/>
-      <path d="M262 126v26" stroke="#ae7c4f"/>
-     </g>
-     <path d="M245 39l16-5 11 7-2 12-15 5-11-7Z" fill="#4b3025" stroke="#b18359" stroke-width="1.5"/>
-     <path d="m249 42 11-3 7 4-1 6-11 4-6-4Z" fill="#2d201a" stroke="#79563d"/>
-    </g>
-   </svg>
-   <div id="craftStack" class="craft-stack"><i></i><i></i><i></i></div>
-   <svg id="craftBag" class="craft-bag" viewBox="0 0 70 64"><path d="M24 18 18 4l17 5L52 4l-6 14c5 10 17 15 17 29 0 12-13 15-28 15S7 59 7 47c0-14 12-19 17-29Z" fill="#876044" stroke="#d9aa70" stroke-width="2"/><path d="M21 19q15 5 28 0m-23 2-8 21m24-20 6 19" fill="none" stroke="#4a352b" stroke-width="3"/></svg>
-   <svg id="craftHammer" class="craft-hammer" viewBox="0 0 82 142">
-    <defs>
-     <linearGradient id="hammerSteel" x2=".72" y2="1"><stop stop-color="#aeb6bb"/><stop offset=".32" stop-color="#657078"/><stop offset="1" stop-color="#242a30"/></linearGradient>
-     <linearGradient id="hammerGrip"><stop stop-color="#191c1e"/><stop offset=".45" stop-color="#5e554b"/><stop offset="1" stop-color="#282625"/></linearGradient>
-    </defs>
-    <path d="M34 37h14l2 61 3 32-5 9H34l-5-9 3-32Z" fill="url(#hammerGrip)" stroke="#9d8c77" stroke-width="1.6"/>
-    <path d="m32 91 2 7-3 31 5 7m12-42 3 35-5 7" fill="none" stroke="#c4ab88" stroke-opacity=".4" stroke-width="1.2"/>
-    <path d="M4 15 14 5l16 3h22l16-3 10 10v23L68 49l-16-5H30l-16 5L4 38Z" fill="url(#hammerSteel)" stroke="#14181b" stroke-width="2"/>
-    <path d="m9 17 7-7 14 3h22l14-3 7 7v19l-7 7-14-4H30l-14 4-7-7Z" fill="none" stroke="#b9c2c8" stroke-opacity=".7"/>
-    <path d="m41 18 8 8-8 10-8-10Zm-25 1 5 7-5 7m50-14-5 7 5 7" fill="#30383e" stroke="#c2c8cb" stroke-width="1.15"/><circle cx="41" cy="26" r="2" fill="#e3e8e9"/>
-   </svg>
-   <div id="craftImpact" class="craft-impact"></div><div id="craftParticles" class="craft-particles"></div><div id="craftItem" class="craft-item" hidden></div>
+   <div id="craftParticles" class="craft-particles"></div><div id="craftItem" class="craft-item" hidden></div>
   </div></div>
 
   <div class="craft-switch" role="group" aria-label="Разделы крафта" data-i18n-aria-label="Crafting sections">

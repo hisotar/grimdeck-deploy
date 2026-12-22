@@ -531,7 +531,7 @@ class Play(Handler):
         art_cache = 'public, max-age=86400'
         if path == '/cormorant.woff2':
             return self.send(200, (WEB/'cormorant.woff2').read_bytes(), 'font/woff2', cache=art_cache)
-        if re.fullmatch(r'/art/mobile/(?:(?:WIT_[CRELM][0-9]{2}|GrimDeck_card_back|valley|wolf|wing|atlas|griffin|backs21|frames21|items21|prizes21|quick21)\.webp|witcher-icon\.png)', path):
+        if re.fullmatch(r'/art/mobile/(?:(?:WIT_[CRELM][0-9]{2}|GrimDeck_card_back|valley|wolf|wing|atlas|griffin|backs21|frames21|items21|prizes21|items22|prizes22|quick21)\.webp|witcher-icon\.png)', path):
             file = WEB/'art'/'mobile'/path.rsplit('/',1)[1]
             if file.is_file():
                 mime = 'image/png' if file.suffix == '.png' else 'image/webp'

@@ -1517,7 +1517,7 @@ body .game-header{grid-template-columns:minmax(0,1fr) minmax(0,max-content) 40px
 .game-header .purse{max-width:min(43vw,216px)}
 .game-header .purse summary{grid-template-columns:auto auto 12px;gap:6px}
 .game-header .purse summary>span{border:none;gap:3px}
-.player-name{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;text-decoration:none;color:var(--ink);font:700 clamp(14px,4vw,18px) var(--ui)}
+.player-name{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;text-decoration:none;color:var(--ink);font:700 clamp(17px,4.9vw,22px)/1.12 var(--serif)}
 .player-name bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .player-name .season-portrait{width:41px;height:41px;flex:none}
 @media(max-width:359px){
@@ -1558,9 +1558,9 @@ body nav{padding:5px 4px calc(5px + var(--foot));box-shadow:0 -1px #ffffff12}
 #home .quick-links a{gap:12px}
 #gameScroll .daily-task>span:first-child{width:32px}
 #gameScroll .material-list button span:first-child{gap:7px}
-.relic{display:inline-block;flex:none;width:22px;height:22px;vertical-align:middle;mix-blend-mode:screen;filter:contrast(1.12)}
-.relic:before{content:'';display:block;width:100%;height:100%;background:url(/art/mobile/items21.webp) var(--cell)/500% 500% no-repeat}
-.relic:is(.ticket,.spins,.dust2,.dust10):before{background-image:url(/art/mobile/prizes21.webp)}
+.relic{display:inline-block;flex:none;width:22px;height:22px;vertical-align:middle;}
+.relic:before{content:'';display:block;width:100%;height:100%;background:url(/art/mobile/items22.webp) var(--cell)/500% 500% no-repeat}
+.relic:is(.ticket,.spins,.dust2,.dust10):before{background-image:url(/art/mobile/prizes22.webp)}
 .relic.coin{--cell:50% 25%}
 .relic.dust{--cell:75% 25%}
 .relic.shuffle{--cell:0% 25%}
@@ -1617,9 +1617,16 @@ body .media.quick-art,body .card-portrait .media.quick-art:has(img){
  html:not([data-motion=off]) #stage :is(.wing,.stack,.contact){transition:opacity .28s}
 }
 .pack-back{position:absolute;inset:0;pointer-events:none;z-index:5}
-@media(prefers-reduced-motion:no-preference){
- html:not([data-motion=off]) .draw-stage.turning .back{animation:back-arrives .14s ease-out both}
- html:not([data-motion=off]) #stage.drawing[data-r] .front{animation:card-away .25s ease-out forwards}
-}
-@keyframes back-arrives{from{opacity:0}to{opacity:1}}
-@keyframes card-away{to{opacity:.42;translate:0 6%}}
+.draw-stage.turning .back,.draw-stage.turning .front{opacity:1;backface-visibility:hidden}
+.draw-stage.turning .back:after{display:none}
+#craftOverlay{background:#0e0d0beb;backdrop-filter:blur(5px)}
+#craftBench{border:0;box-shadow:none;background:radial-gradient(circle,#b9782b2b,transparent 58%);height:260px}
+#craftBench:before,#craftBench:after{content:'';position:absolute;inset:50% auto auto 50%;width:180px;height:180px;border:1px solid #dca35b83;border-radius:50%;transform:translate(-50%,-50%)}
+#craftBench:after{width:205px;height:205px;border:1px dashed #deb87b55;animation:forge-ring 5s linear infinite}
+@keyframes forge-ring{to{transform:translate(-50%,-50%) rotate(90deg)}}
+.forge-orbit:before{content:'✦';position:absolute;transform:translate(-50%,-50%);color:#ffc474;font:48px Georgia;text-shadow:0 0 18px #ffa347;animation:converge .79s ease-in both}
+@keyframes converge{from{scale:.45;opacity:.3}to{scale:1.55;opacity:1}}
+#craftParticles .relic{width:42px;height:42px;left:-21px;top:-21px}
+#craftItem{background:none;border:0;box-shadow:none;max-width:175px;text-align:center}
+#craftItem b{font:700 21px/1.05 var(--serif)}
+#craftItem .relic{width:68px;height:68px;filter:drop-shadow(0 0 12px #f4ac534d)}

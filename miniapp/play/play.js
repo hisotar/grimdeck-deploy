@@ -755,7 +755,7 @@ async function route(){
   const dx=from>=0&&to>=0?Math.sign(to-from)*13:0;
   Effects.drift(Math.sign(dx));
   const start=id==='detail'?'translateY(12px) scale(.965)':dx?'translateX('+dx+'px)':'translateY(7px)';
-  if(!trip)transition=accent($(id),[{opacity:.28,transform:start},{opacity:1,transform:'none'}],id==='detail'?285:205);
+  if(!trip&&id!=='pack')transition=accent($(id),[{opacity:.28,transform:start},{opacity:1,transform:'none'}],id==='detail'?285:205);
  }
  for(const [i,a] of document.querySelectorAll('nav a').entries()){
   if(i===to)a.setAttribute('aria-current','page');
@@ -819,19 +819,16 @@ async function flip(entry,{face,holder,stage,label,rarity},pane){
  try{
   if(visible()&&!document.hidden)DrawSound.play();
   if(!document.hidden&&!motion.matches&&visible()&&holder.animate){
-   // The edge is the cue for sound and foil. Hold the red seal a little longer.
-   const duration=motion.lite?360:({C:720,R:790,E:860,L:970,M:1240})[entry.id[4]];
-   const edge=motion.lite ? .48 : mythic ? .62 : .5;
+   // Rotate from the first frame; the halfway cue matches the symmetric curve.
+   const duration=motion.lite?300:({C:510,R:550,E:600,L:660,M:780})[entry.id[4]];
+   const edge=.5;
    stage.style.setProperty('--turn-time',duration+'ms');
-   const pose=(angle,y,scale,tilt)=>`translateY(${y}%) rotateZ(${tilt}deg) rotateY(${angle}deg) scale(${scale})`;
-   const rise=motion.lite?0:1;
+   const lift=motion.lite?0:4;
+   const pose=(angle,y,scale)=>`translateY(${y}%) rotateY(${angle}deg) scale(${scale})`;
    turn=holder.animate([
-    {transform:pose(0,7*rise,.92,-7*rise),easing:'cubic-bezier(.16,.76,.32,1)'},
-    {offset:edge*.50,transform:pose(0,-2*rise,1.015,0),easing:'ease-in-out'},
-    {offset:edge*.73,transform:pose(-5*rise,-3*rise,1.035,0),easing:'cubic-bezier(.46,0,.8,.55)'},
-    {offset:edge,transform:pose(90,-5*rise,1.055,0),easing:'cubic-bezier(.15,.55,.3,1)'},
-    {offset:.87,transform:pose(180,-1*rise,1.012,0),easing:'ease-out'},
-    {transform:pose(180,0,1,0)}
+    {transform:pose(0,0,1),easing:'cubic-bezier(.36,.14,.67,.5)'},
+    {transform:pose(90,-lift,1+lift*.012),easing:'cubic-bezier(.33,.5,.64,.86)'},
+    {transform:pose(180,0,1)}
    ],{duration,fill:'both'});
    stopScene=()=>turn.cancel();
    stage.classList.add('turning');
@@ -929,80 +926,34 @@ async function shuffleDeck(){
 async function craftAtBench(id,quantity){
  const recipe=craftRecipes[id], title=craftTitle(recipe,quantity);
  const onBench=()=>targetPane()==='tool-craft'&&!$('tool-craft').hidden;
- const overlay=$('craftOverlay'), table=$('craftBench'), hammer=$('craftHammer'), bag=$('craftBag'), stack=$('craftStack'), air=$('craftParticles'), item=$('craftItem');
+ const overlay=$('craftOverlay'), table=$('craftBench'), air=$('craftParticles'), item=$('craftItem');
  const receipt=recipeRows.find(row=>row.id===id)?.receipt;
  const confirm=()=>{if(receipt)receipt.textContent=I18n.text(`Создано: ${title}`,`Crafted: ${title}`);};
  if(!onBench()){confirm();say(I18n.text(`Создано: ${title}`,`Crafted: ${title}`));return;}
  say('');
  if(document.hidden||motion.matches||motion.lite||!table.animate){confirm();DrawSound.cue('forge-ready');return;}
  item.hidden=true;overlay.hidden=false;
- const tempo=.75;
- const jobs=[], timers=[], epoch=document.timeline.currentTime, duration=1890, strikes=[815,1165,1515];
- const animate=(el,frames,options)=>{
-  const a=el.animate(frames,{...options,duration:options.duration*tempo,delay:(options.delay||0)*tempo});jobs.push(a);if(epoch!=null)a.startTime=epoch;a.finished.catch(()=>{});return a;
- };
- const cleanup=()=>{jobs.forEach(a=>a.cancel());timers.forEach(clearTimeout);air.replaceChildren();};
+ const jobs=[];
+ const cleanup=()=>{for(const job of jobs)job.cancel();air.replaceChildren();};
  stopScene=cleanup;
- for(const [i,ms] of strikes.entries())timers.push(setTimeout(()=>DrawSound.cue('hammer',i),ms*tempo));
  try{
-  stack.dataset.r=recipe.material;
-  const dust=recipe.material==='dust';
-  const at=(ms,frame)=>({...frame,offset:ms/duration});
-  const pose=(x,y,angle,scale=1)=>`translate(${x}px,${y}px) rotate(${angle}deg) scale(${scale})`;
-  if(dust){
-   const pour=pose(-58,-49,115);
-   animate(bag,[at(0,{opacity:0,transform:pose(-125,-32,-12)}),at(165,{opacity:1,transform:pose(-65,-45,-6)}),at(310,{opacity:1,transform:pour}),at(555,{opacity:1,transform:pour}),at(735,{opacity:0,transform:pose(-128,-35,38)}),at(duration,{opacity:0})],{duration,fill:'both'});
-   for(let i=0;i<17;i++){
-    const grain=node('i',undefined,'bench-dust');air.append(grain);
-    const start=320+12*i, theta=i*2.4, ring=.24+(i%7)*.12;
-    const x=Math.cos(theta)*21*ring, y=Math.sin(theta)*11*ring;
-    const frames=[at(0,{opacity:0}),at(start,{opacity:0,transform:pose(-40,-40,0)}),at(start+16,{opacity:1,transform:pose(-36,-35,15)}),at(start+145,{opacity:1,transform:pose(x,y,i*35)})];
-    for(const [idx,ms] of strikes.entries()){
-     const f=1-idx*.24;
-     frames.push(at(ms,{opacity:1,transform:pose(x*f,y*f,i*35)}),at(ms+55,{opacity:1,transform:pose(x*(f+.3),y*f-7-i%6,i*51)}),at(ms+135,{opacity:idx===2?0:1,transform:pose(x*(f-.24),y*(f-.24),i*35,idx===2?.2:1)}));
-    }
-    frames.push(at(duration,{opacity:0}));animate(grain,frames,{duration,fill:'both'});
-   }
-  }else{
-   const first=strikes[0];
-   animate(stack,[at(0,{opacity:0,transform:pose(-140,0,-8)}),at(155,{opacity:1,transform:pose(-95,0,-8)}),at(455,{opacity:1,transform:pose(0,0,0),easing:'ease-out'}),at(first,{opacity:1,transform:pose(0,0,0)}),at(first+70,{opacity:0,transform:pose(0,0,0,.65)}),at(duration,{opacity:0})],{duration,fill:'both'});
-   for(let i=0;i<14;i++){
-    const bit=node('i',undefined,'bench-scrap');bit.dataset.r=recipe.material;air.append(bit);
-    const theta=i*2.4, x=Math.cos(theta)*(24+i%6*6), y=Math.sin(theta)*(12+i%5*5);
-    const frames=[at(0,{opacity:0}),at(first,{opacity:0,transform:pose(0,0,i*32,.65)}),at(first+52,{opacity:1,transform:pose(x*.86,y*.75-10,i*64)}),at(first+145,{opacity:1,transform:pose(x,y,i*72)})];
-    for(const [idx,ms] of strikes.entries())if(idx){
-     const f=idx===1?1:.55;
-     frames.push(at(ms,{opacity:1,transform:pose(x*f,y*f,i*72)}),at(ms+56,{opacity:1,transform:pose(x*f*.8,y*f-10,i*72+19)}),at(ms+145,{opacity:idx===2?0:1,transform:pose(x*(f-.45),y*(f-.45),i*72,idx===2?.2:1)}));
-    }
-    frames.push(at(duration,{opacity:0}));animate(bit,frames,{duration,fill:'both'});
-   }
+  // Ingredients trace a compass rose, then converge on its central star.
+  const orbit=node('div',undefined,'forge-orbit');
+  air.append(orbit);
+  for(let i=0;i<4;i++){
+   const part=materialIcon(recipe.material);
+   orbit.append(part);
+   const at=(angle,radius,scale)=>`rotate(${angle}deg) translateY(-${radius}px) rotate(${-angle}deg) scale(${scale})`;
+   const base=i*90;
+   jobs.push(part.animate([
+    {transform:at(base-40,98,.5),opacity:0},
+    {transform:at(base,77,1),opacity:1,offset:.3},
+    {transform:at(base+48,61,1.08),opacity:1,offset:.72},
+    {transform:at(base+90,0,.24),opacity:0}
+   ],{duration:790,easing:'ease-in-out',fill:'both'}));
   }
-  const rest='translate(66px,15px) rotate(-49deg)', raised='translate(62px,-32px) rotate(-60deg)', hit='translate(34px,-4px) rotate(-96deg)';
-  const motionFrames=[at(0,{transform:rest})];
-  for(const ms of strikes)motionFrames.push(at(ms-205,{transform:raised,easing:'cubic-bezier(.72,0,.9,.42)'}),at(ms,{transform:hit,easing:'ease-out'}),at(ms+105,{transform:raised}));
-  motionFrames.push(at(duration,{transform:rest}));
-  const finish=animate(hammer,motionFrames,{duration,fill:'both'});
-  const impact=$('craftImpact');
-  for(const [i,ms] of strikes.entries()){
-   animate(impact,[
-    {opacity:.88+i*.06,transform:'scale(.42,.6)'},{offset:.23,opacity:.68,transform:'scale(.86)'},
-    {opacity:0,transform:'scale(1.27,1.12)'}
-   ],{duration:290,delay:ms,easing:'ease-out'});
-   animate(table,[{transform:'translateY(0)'},{offset:.12,transform:'translateY(2px)'},{offset:.32,transform:'translateY(-1px)'},{transform:'translateY(0)'}],{duration:145,delay:ms});
-  }
-  const spread=Math.min(102,table.clientWidth*.31);
-  for(const [idx,ms] of strikes.entries())for(let i=0;i<12;i++){
-   const ember=i>=8, spark=node('i',undefined,ember?'bench-ember':'bench-spark');air.append(spark);
-   const theta=ember?(i-8+.4)*Math.PI/4:(i+.35)*Math.PI/8;
-   const x=Math.cos(theta)*spread*(.57+i%5*.11+idx*.09), y=-Math.sin(theta)*(35+i%7*6+idx*6);
-   const turn=-theta*180/Math.PI;
-   animate(spark,[
-    {transform:`translate(0,0) rotate(${turn}deg) scale(.62)`,opacity:1},
-    {offset:.54,transform:`translate(${x*.72}px,${y}px) rotate(${turn}deg) scale(${ember?1:.83})`,opacity:.84},
-    {transform:`translate(${x}px,${y+(ember?22:7)}px) rotate(${turn}deg) scale(.2)`,opacity:0}
-   ],{duration:(ember?332:235)+i%4*10,delay:ms+(ember?23:0),easing:'cubic-bezier(.2,.6,.25,1)'});
-  }
-  await finish.finished;
+  DrawSound.cue('shuffle-orbit');
+  await Promise.all(jobs.map(job=>job.finished));
  }catch{}finally{
   cleanup();confirm();
   if(onBench()&&!motion.matches&&!document.hidden){
@@ -1010,7 +961,7 @@ async function craftAtBench(id,quantity){
    item.replaceChildren(craftIcon(item.dataset.kind),node('small',I18n.text('СОЗДАНО','CRAFTED')),node('b',title));item.hidden=false;
    DrawSound.cue('forge-ready');
    await new Promise(resolve=>{
-    const hold=setTimeout(resolve,560);
+    const hold=setTimeout(resolve,800);
     stopScene=()=>{clearTimeout(hold);resolve();};
    });
   }else say(I18n.text(`Создано: ${title}`,`Crafted: ${title}`));
