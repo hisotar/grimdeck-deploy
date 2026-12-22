@@ -87,7 +87,10 @@ window.DrawSound = (() => {
     tone(at,510+55*variant,.116,.09,'triangle',420);
    }else if(name==='hunt-hit'||name==='hunt-counter'){
     const heavy=name==='hunt-counter';
-    noise(at,heavy ? .15 : .07,heavy ? .30 : .17,heavy?125:280,heavy?1700:3100,.04,6);
+    if(heavy){
+     noise(at,.23,.32,85,900,.04,5);
+     for(let i=0;i<3;i++)noise(at+.032*i,.14,.12,700,4600-i*750,.08,5,.65);
+    }else noise(at,.1,.18,330,3200,.05,6);
     tone(at,heavy?135:345,.13,.08,'triangle',heavy?62:176);
    }else if(name==='forge-ready'){
     tone(at,523.25,.22,.10,'triangle');tone(at+.056,783.99,.27,.08);

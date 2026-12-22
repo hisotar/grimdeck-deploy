@@ -315,20 +315,9 @@ button:not(.tile,.front,.primary,.danger),input,select,.deck-tool .deck-back,.ca
 .slot-empty{grid-row:1/-1;align-self:center;font-size:1.5rem;color:#a38d6b}
 .hunt-intent{margin:6px 0;padding:6px 8px;border:1px solid #8d5247;border-radius:4px;background:#362421;color:#ffd4c0;text-align:center;font-size:.77rem}
 .battle-table .counter-target{border-color:#d98071;box-shadow:inset 0 0 11px #e3615555}
-.hunt-impact{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;color:#fff3d2;background:radial-gradient(ellipse,#ffe5a0b8,transparent 62%);animation:hunt-impact .5s ease-out both}
-.hunt-impact::before{content:'';position:absolute;width:76%;height:3px;transform:rotate(-26deg);background:#ffe8b8;box-shadow:0 0 8px 2px #f3ad60}
-.hunt-impact.hunt-impact-counter{background:radial-gradient(ellipse,#d44434ad,transparent 72%)}
-.hunt-impact-counter::before{transform:rotate(34deg);background:#ffe4c8;box-shadow:0 0 8px 2px #ff6350}
-.hunt-impact b{position:relative;place-self:center;animation:damage-lift .5s ease-out both;font:800 clamp(15px,5vw,23px)/1 system-ui,sans-serif;text-shadow:0 2px 3px #190906,0 0 6px #5f130b}
-@keyframes hunt-impact{0%{opacity:.94}28%{opacity:1}100%{opacity:0}}
-.hunt-impact::before{animation:cut-light .24s ease-out both}
 @keyframes damage-lift{from{transform:scale(.78)}36%{transform:translateY(-5px) scale(1.1)}to{transform:translateY(-24px)}}
-@keyframes cut-light{from{scale:.14 1}50%{opacity:1}to{scale:1 .3;opacity:0}}
 #hunt{position:relative}
-.strike-trail{position:absolute;height:2px;z-index:8;pointer-events:none;transform-origin:0 50%;background:linear-gradient(90deg,transparent,#eeb248 78%,#fff5ce);box-shadow:0 0 7px #f1b05c88}
-.strike-trail.retaliate{height:3px;background:linear-gradient(90deg,transparent,#b93429 70%,#ffdfb7);box-shadow:0 0 8px #cf463fa8}
 #skipReplay{position:absolute;top:3px;right:0;color:var(--gold);font:600 18px var(--serif);background:none;border:none;box-shadow:none}
-#hunt .hunt-portrait .hunt-impact{left:32%}
 #hunt .battle-slot .hunt-impact{z-index:5}
 .hunt-actions{display:flex;gap:8px;margin:10px 0 16px}.hunt-actions button{flex:1}
 .hunt-wide{width:100%;min-height:44px;margin:.5rem 0 0}
@@ -470,12 +459,9 @@ html[data-motion=off] :is(main,dialog),html[data-motion=off] :is(main,dialog) *,
 @media(min-width:375px){.mini-cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){
  .mini-celebrate{animation:mini-seal 600ms ease-out}
- .mini-celebrate .mini-card-art::before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 16%,#fff4cdcf 46%,#ffc3696b 55%,transparent 77%);animation:mini-shine 720ms ease-out both}
- .mini-celebrate .mini-card:nth-child(even) .mini-card-art::before{animation-delay:80ms}
  .mini-celebrate .mini-stamp{animation:mini-stamp 450ms cubic-bezier(.2,.8,.2,1) both}
 }
 @keyframes mini-seal{0%{box-shadow:0 0 0 #ebbf65}30%{box-shadow:0 0 23px #ebbf6599}100%{box-shadow:var(--recess)}}
-@keyframes mini-shine{0%{transform:translateX(-110%);opacity:0}25%{opacity:.95}100%{transform:translateX(110%);opacity:0}}
 @keyframes mini-stamp{0%{opacity:0;transform:translateY(5px) scale(.92)}60%{opacity:1;transform:translateY(0) scale(1.03)}100%{transform:none}}
 
 /* Moonlit keep — shared canvas, type and controls. */
@@ -1132,7 +1118,6 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
 #topSelf{position:sticky;bottom:6px;z-index:2;display:flex;margin:14px 0 0;padding:10px 14px;gap:9px;background:linear-gradient(115deg,#551d1e,#221417);border-radius:13px;color:#ffda93;box-shadow:0 6px 0 #080e13,0 -4px 14px #05090dc9}
 #topSelf>span:nth-child(3){margin-right:auto}
 #topSelf>span:first-child,#topSelf>span:nth-child(4){font:14px system-ui}
-#tool-rank .pennants{position:absolute;right:0;top:-8px;width:17%;opacity:.85;pointer-events:none}
 #tool-rank{display:flex;flex-direction:column;min-height:calc(100cqh - var(--hud) - var(--dock) - var(--safe) - var(--foot) - 12px)}
 #topRows{margin-bottom:16px}
 #topSelf{margin-top:auto}
@@ -1241,12 +1226,6 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
  .shuffle-reveal-copy{animation:reward-in .36s var(--settle)}
  .shuffle-reveal .card-portrait{animation:stamp-in .45s var(--settle)}
  #stage.turning :is(.wing,.stack){animation:fan-breathe var(--turn-time,760ms) ease-in-out}
- :is(#home,#pack):not(.draw-resumed) .draw-stage[data-r] .front .card-portrait::after{
-  content:'';position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
-  background:linear-gradient(110deg,transparent 29%,#edf6ff1f 42%,#f4fbff73 49%,#edf7ff21 55%,transparent 72%);
-  animation:card-foil .53s .07s ease-out
- }
- #detailArt .card-portrait{animation:inspect-art .34s var(--settle)}
  #masterySteps li[aria-current]{animation:mastery-light .51s ease-out}
  .daily-task progress::-webkit-progress-value{transition:width .32s var(--settle)}
  #craftSpinList .craft-row:not([hidden]) .craft-icon,#craftInventory .craft-row:not([hidden])>.craft-icon{
@@ -1260,8 +1239,6 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
 @keyframes reward-in{0%{opacity:0;scale:.83}67%{scale:1.04}100%{scale:1;opacity:1}}
 @keyframes stamp-in{from{opacity:0;transform:perspective(480px) rotateY(-55deg) translateY(12px)}}
 @keyframes fan-breathe{48%{scale:.94;translate:0 3px}}
-@keyframes card-foil{from{transform:translateX(-95%);opacity:0}40%{opacity:.85}to{transform:translateX(95%);opacity:0}}
-@keyframes inspect-art{from{opacity:.5;transform:perspective(760px) rotateY(-8deg) scale(.955)}}
 @keyframes mastery-light{from{transform:scale(.95);opacity:.55}to{transform:scale(1);opacity:1}}
 
 /* The sky is outside the scroll container. Only transforms and opacity loop. */
@@ -1305,30 +1282,21 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
 #settings-motion .settings-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #settings-motion .settings-options button{font:600 clamp(14px,4.1vw,20px) var(--serif);padding:5px 2px}
 #settings-motion .settings-panel p+p{margin-top:10px}
-html[data-motion=lite] :is(.draw-stage[data-r],.front .card-portrait)::after,
+html[data-motion=lite] .draw-stage[data-r]::after,
 html[data-motion=lite] .draw-stage[data-r]::before,
 html[data-motion=lite] :is(.wing,.stack,.mini-celebrate){animation:none!important}
-html[data-motion=lite] .mini-celebrate .mini-card-art::before{display:none}
 
 /* The temporary portrait ignores scrolling and never intercepts a tap. */
 .traveling-card{
  position:fixed;transform-origin:0 0;pointer-events:none;z-index:115;border-radius:7px;
  border:1px solid var(--tone,#96835d);box-shadow:0 9px 24px #0009
 }
-.traveling-card .tarot-title{display:none}
+#detailArt .card-portrait{transform-origin:0 0;z-index:2}
+[data-card-id]{touch-action:manipulation}
 :is(#detailArt,.tile,.front) .card-portrait{
  -webkit-touch-callout:none;user-select:none;touch-action:pan-y pinch-zoom;
- transition:transform .3s cubic-bezier(.21,.75,.27,1)
 }
 :is(#detailArt,.tile,.front) .card-portrait img{-webkit-user-drag:none;pointer-events:none}
-:is(#detailArt,.tile,.front) .card-portrait.tilting{
- transform:perspective(780px) rotateX(var(--pitch)) rotateY(var(--yaw)) scale(.97);
- transition-duration:95ms
-}
-.card-portrait.tilting::before{
- content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
- background:linear-gradient(111deg,transparent calc(var(--shine) - 25%),#d8efff21 calc(var(--shine) - 10%),#fff7dd70 var(--shine),#ffefb827 calc(var(--shine) + 9%),transparent calc(var(--shine) + 26%))
-}
 #questToast.shown{top:calc(var(--safe) + var(--hud))}
 .flying-token{position:fixed;width:23px;height:23px;margin:-11.5px;pointer-events:none;z-index:145}
 .purse summary>span{font-variant-numeric:tabular-nums lining-nums}
@@ -1603,13 +1571,7 @@ body .media.quick-art,body .card-portrait .media.quick-art:has(img){
 #stage.sealed .back,#pack-stage.sealed .back,.is-missing .media[data-r=M],.craft-stack[data-r=M] i,.tile[data-r=M] .pack-back{background-position:right center}
 .draw-stage .draw-card{transform-style:preserve-3d}
 .draw-stage.turning .draw-card{will-change:transform}
-.draw-stage.turning .back:after{
- content:'';position:absolute;inset:0;border-radius:inherit;
- background:linear-gradient(112deg,transparent 35%,#fff5bf55 49%,transparent 62%) 100% 0 / 300% 100%;
- animation:seal-sheen calc(var(--turn-time) * .5) ease-in-out forwards
-}
 .draw-stage.turning.sealed .back{box-shadow:0 0 34px #ca342499,0 12px 30px #0009}
-@keyframes seal-sheen{to{background-position:0 0}}
 @keyframes ready-lift{to{transform:translateY(-3px) scale(1.025);filter:saturate(.88) brightness(1.15)}}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-motion=off]) #stage .table-art{transition:opacity .26s}
@@ -1618,7 +1580,6 @@ body .media.quick-art,body .card-portrait .media.quick-art:has(img){
 }
 .pack-back{position:absolute;inset:0;pointer-events:none;z-index:5}
 .draw-stage.turning .back,.draw-stage.turning .front{opacity:1;backface-visibility:hidden}
-.draw-stage.turning .back:after{display:none}
 #craftOverlay{background:#0e0d0beb;backdrop-filter:blur(5px)}
 #craftBench{border:0;box-shadow:none;background:radial-gradient(circle,#b9782b2b,transparent 58%);height:260px}
 #craftBench:before,#craftBench:after{content:'';position:absolute;inset:50% auto auto 50%;width:180px;height:180px;border:1px solid #dca35b83;border-radius:50%;transform:translate(-50%,-50%)}
@@ -1630,3 +1591,31 @@ body .media.quick-art,body .card-portrait .media.quick-art:has(img){
 #craftItem{background:none;border:0;box-shadow:none;max-width:175px;text-align:center}
 #craftItem b{font:700 21px/1.05 var(--serif)}
 #craftItem .relic{width:68px;height:68px;filter:drop-shadow(0 0 12px #f4ac534d)}
+
+/* Melee: the impact stays attached to the actor even while scrolling. */
+#hunt .battle-slot.charging,#hunt .battle-slot.under-claw{z-index:3;box-shadow:0 6px 16px #000b}
+#hunt .battle-slot.charging{outline:1px solid var(--gold)}
+#hunt .battle-slot.under-claw{outline:1px solid #ad5344;overflow:hidden}
+.hunt-impact{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;z-index:4}
+.hunt-cuts{position:absolute;inset:0;width:100%;height:100%;fill:#ffdaa0;stroke:#824719;stroke-width:.7;filter:drop-shadow(0 2px 3px #381101)}
+#hunt .hunt-portrait .hunt-impact{left:43%;right:4%}
+.under-claw .hunt-cuts{fill:#240e0b;stroke:#f38e68;stroke-width:1;filter:drop-shadow(0 2px 1px #000) drop-shadow(0 -2px 3px #c33219)}
+#hunt .torn{z-index:0}
+#hunt .torn .media{opacity:1;filter:none}
+.hunt-impact b{position:relative;font:700 23px/1 var(--ui);color:#fff1cf;text-shadow:0 1px 4px #160500,0 0 10px #240900;animation:damage-lift .27s ease-out both}
+#hunt .battle-band{background:var(--panel)}
+#hunt .battle-slot{background:#161411}
+#hunt .hunt-intent{border:0;border-left:2px solid #be7759;border-radius:4px;background:#30231f;color:#f7d8c0}
+#hunt .defeated .unit-hp{color:#dc8774}
+
+/* The season uses the same header and inset list as quests. */
+#tool-rank .season-hero{margin:0;text-align:left}
+#tool-rank #topTitle{font:600 clamp(26px,8cqw,38px)/44px var(--serif);padding-left:44px;margin:16px 0 12px}
+#tool-rank #topSeason{justify-content:flex-start;gap:6px 12px}
+#tool-rank #topMonth{color:var(--gold)}
+#tool-rank #topDeadline,#tool-rank #topEndTime,#tool-rank #topStatus{color:var(--muted)}
+#tool-rank #topStatus{font:13px/1.45 var(--ui);margin:8px 0 14px;text-align:left}
+#tool-rank #topRows .season-identity b{font:600 clamp(16px,4.8cqw,21px)/1.15 var(--serif)}
+#topRows .season-score{color:var(--ink);font-variant-numeric:tabular-nums}
+#topRows [data-podium]:after{background:var(--panel)}
+#topRows .season-row[aria-current]{background:#e2af6f0b}

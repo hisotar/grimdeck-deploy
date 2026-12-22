@@ -2,12 +2,11 @@
 // Decorative effects never own game state or delay a transaction.
 const Effects=(()=>{
  const full=()=>!document.hidden&&!motion.matches&&!motion.lite&&!!Element.prototype.animate;
- let flight,hold,sky,scrollOrigin,heldCard;
+ let flight,sky,scrollOrigin;
  const payouts=new Map();
  function stop(){
   flight?.cancel();
   sky?.cancel();
-  release();
   finishPayouts();
   for(const fx of document.querySelectorAll('.reveal-fx'))fx.remove();
  }
@@ -30,83 +29,48 @@ const Effects=(()=>{
   if(!view||!full())return;
   const source=portrait(view,returning),start=visibleRect(source);
   if(!start)return;
-  const copy=source.cloneNode(true);
-  copy.querySelector('.mini-card-mark')?.remove();
-  copy.className='card-portrait traveling-card';
-  copy.setAttribute('aria-hidden','true');
-  const image=copy.querySelector('img');
-  if(image)image.loading='eager';
-  return {view,returning,start,copy};
+  return {view,returning,start,source};
  }
- function transfer(snapshot){
-  const {view,returning,start,copy}=snapshot;
+ function transfer({view,returning,start,source}){
   const target=portrait(view,!returning),end=visibleRect(target);
   if(!end||!full())return;
-  Object.assign(copy.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px'});
-  // Keep the already decoded thumbnail under the full portrait on slow connections.
-  const preview=copy.querySelector('.media img'),image=target.querySelector('.media img');
-  if(!returning&&preview&&image&&!image.complete){
-   const underlay=preview.cloneNode();
-   underlay.loading='eager';
-   image.before(underlay);
-   image.addEventListener('load',()=>underlay.remove(),{once:true});
+  const options={duration:returning?225:270,easing:'cubic-bezier(.22,.72,.24,1)'};
+  const offset='translate3d('+(start.left-end.left)+'px,'+(start.top-end.top)+'px,0) scale('+(start.width/end.width)+','+(start.height/end.height)+')';
+  // Open the real reading view directly. Only the return needs a layer outside
+  // the grid, where the destination tile clips its contents.
+  let actor=target;
+  if(returning){
+   actor=source.cloneNode(true);
+   actor.className='card-portrait traveling-card';
+   actor.setAttribute('aria-hidden','true');
+   Object.assign(actor.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px'});
+   document.body.append(actor);
+   target.style.visibility='hidden';
+  }else{
+   const preview=source.querySelector('.media img'),image=target.querySelector('.media img');
+   if(preview?.naturalWidth&&image&&!image.complete){
+    const underlay=preview.cloneNode();
+    underlay.loading='eager';
+    image.before(underlay);
+    image.addEventListener('load',()=>{
+     if(image.decode)image.decode().then(()=>underlay.remove(),()=>{});
+     else underlay.remove();
+    },{once:true});
+   }
   }
-  document.body.append(copy);
-  const offset='translate('+(start.left-end.left)+'px,'+(start.top-end.top)+'px) scale('+(start.width/end.width)+','+(start.height/end.height)+')';
-  const options={duration:returning?300:385,easing:'cubic-bezier(.2,.74,.22,1)'};
-  const fade=target.animate([{opacity:0},{offset:.78,opacity:0},{opacity:1}],options);
   scrollOrigin=gameScroll.scrollTop;
-  const move=flight=copy.animate([{transform:offset,opacity:1},{offset:.82,opacity:1},{transform:'none',opacity:0}],options);
-  const finish=()=>{fade.cancel();copy.remove();if(flight===move)flight=null;};
+  const move=flight=actor.animate([{transform:offset},{transform:'none'}],options);
+  const finish=()=>{
+   if(returning){actor.remove();target.style.removeProperty('visibility');}
+   if(flight===move)flight=null;
+  };
   move.finished.then(finish,finish);
  }
-
- // Keep ordinary taps and native vertical scrolling. The browser cancels a hold when a pan starts.
- function release(){
-  if(!hold)return;
-  clearTimeout(hold.timer);cancelAnimationFrame(hold.frame);
-  hold.el.classList.remove('tilting');
-  hold.el.style.removeProperty('--pitch');
-  hold.el.style.removeProperty('--yaw');
-  hold.el.style.removeProperty('--shine');
-  hold=null;
- }
- function tilt(){
-  const {el,box,x,y}=hold;
-  const unit=v=>Math.max(-1,Math.min(1,v*2-1));
-  const dx=unit((x-box.left)/box.width),dy=unit((y-box.top)/box.height);
-  el.style.setProperty('--pitch',(-dy*8)+'deg');
-  el.style.setProperty('--yaw',(dx*10)+'deg');
-  el.style.setProperty('--shine',(50+dx*38+dy*10)+'%');
-  el.classList.add('tilting');
-  hold.frame=0;
- }
  function bind(){
-  gameScroll.addEventListener('pointerdown',event=>{
-   release();heldCard=null;
-   if(!full()||!event.isPrimary||event.button!==0||flight)return;
-   const el=event.target.closest('#detailArt .card-portrait,.front .card-portrait,.tile .card-portrait');
-   if(!el||el.closest('[inert]'))return;
-   hold={el,box:el.getBoundingClientRect(),id:event.pointerId,x:event.clientX,y:event.clientY};
-   hold.timer=setTimeout(()=>{
-    heldCard=el.closest('[data-card-id]');
-    tilt();
-   },185);
-  });
-  // The click synthesized on release must not open a card the player was just tilting.
-  gameScroll.addEventListener('click',event=>{
-   if(event.detail&&heldCard?.contains(event.target)){
-    event.preventDefault();event.stopPropagation();
-   }
-   heldCard=null;
-  },true);
-  window.addEventListener('pointermove',event=>{
-   if(!hold||event.pointerId!==hold.id)return;
-   hold.x=event.clientX;hold.y=event.clientY;
-   if(hold.el.classList.contains('tilting')&&!hold.frame)hold.frame=requestAnimationFrame(tilt);
+  gameScroll.addEventListener('scroll',()=>{
+   if(gameScroll.scrollTop!==scrollOrigin)flight?.cancel();
+   finishPayouts();
   },{passive:true});
-  for(const name of ['pointerup','pointercancel','blur'])window.addEventListener(name,release);
-  gameScroll.addEventListener('scroll',()=>{release();if(gameScroll.scrollTop!==scrollOrigin)flight?.cancel();finishPayouts();},{passive:true});
   window.addEventListener('resize',stop);
  }
 

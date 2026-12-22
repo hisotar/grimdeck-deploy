@@ -292,59 +292,100 @@ const HuntUI=(()=>{
    {opacity:0,transform:'translateY(7px) scale(.96)'},{opacity:1,transform:'scale(1.015)',offset:.65},{transform:'none'}
   ],390);
  }
- function impact(target, counter, damage){
-  const fx=node('span',undefined,`hunt-impact ${counter?'hunt-impact-counter':''}`);
-  fx.setAttribute('aria-hidden','true');fx.append(node('b',`−${damage}`));target.append(fx);
-  setTimeout(()=>fx.remove(),520);
- }
- async function animateHit(event, viewing){
-  if(!viewing())return;
-  const el=$('huntDeck').querySelector(`[data-slot="${event.slot}"]`), monster=$('huntEnemy').firstElementChild;
-  if(!el||!monster)return;
-  const counter=event.unitHp!==undefined;
-  const mover=counter?monster:el, target=counter?el:monster;
-  // Move only the illustration, leaving the opponent's name, reward and HP fixed.
-  const figure=monster.querySelector('.hunt-figure');
-  // The streak is positioned in hunt coordinates, so a scroll cannot detach it from the two actors.
-  const board=$('hunt'), line=node('i',undefined,'strike-trail');
-  const box=board.getBoundingClientRect();
-  const a=mover.getBoundingClientRect(), b=target.getBoundingClientRect();
-  const x=a.left+a.width*(counter ? .68 : .5), y=a.top+a.height*.5;
-  const dx=b.left+b.width*(counter ? .5 : .68)-x, dy=b.top+b.height*.5-y;
-  const distance=Math.max(1,Math.hypot(dx,dy)), angle=Math.atan2(dy,dx);
-  const shift=(length,scale)=>`translate(${length*dx/distance}px,${length*dy/distance}px) scale(${scale})`;
-  if(!motion.matches){
-   if(counter)line.classList.add('retaliate');
-   Object.assign(line.style,{left:x-box.left+'px',top:y-box.top+'px',width:distance+'px',rotate:angle+'rad'});
-   board.append(line);
-   const flight=counter?215:162;
-   const lunge=(counter?figure:el).animate?.([
-    {transform:'none'},{offset:.23,transform:shift(-4,.99),easing:'ease-in'},
-    {offset:.56,transform:shift(counter?9:18,1.045),easing:settleEase},{transform:'none'}
-   ],{duration:flight+135});
-   const trail=line.animate?.([
-    {opacity:0,transform:'scaleX(.01)'},{opacity:.96,offset:.55},
-    {opacity:1,transform:'scaleX(1)'}
-   ],{duration:flight,easing:'cubic-bezier(.55,0,.85,.58)'});
-   const cancel=()=>{trail?.cancel();lunge?.cancel();};
-   stopScene=cancel;
-   try{await trail?.finished.catch(()=>{});}
-   finally{line.remove();if(stopScene===cancel)stopScene=null;}
+ // Damage and targets always come from the server's ordered replay.
+ function wound(counter,side){
+  const cuts=document.createElementNS(svgNS,'svg');
+  cuts.setAttribute('viewBox','0 0 100 100');
+  cuts.setAttribute('preserveAspectRatio','none');
+  cuts.classList.add('hunt-cuts');
+  if(side<0)cuts.style.transform='scaleX(-1)';
+  const paths=counter?[
+   'M2 19 Q24 40 34 54 L31 52 Q46 74 61 85 Q38 74 24 53 L26 54 Q14 39 2 19Z',
+   'M13 1 Q33 27 52 45 L50 41 Q71 67 95 83 Q67 71 50 55 L52 59 Q29 37 13 1Z',
+   'M42 3 Q63 31 73 37 L72 34 Q84 48 99 57 Q77 49 67 39 L69 43 Q52 25 42 3Z'
+  ]:['M4 86 Q36 48 97 9 Q58 43 48 56 L49 53 Q23 70 4 86Z'];
+  for(const d of paths){
+   const path=document.createElementNS(svgNS,'path');
+   path.setAttribute('d',d);cuts.append(path);
   }
+  return cuts;
+ }
+ async function animateHit(event,viewing){
   if(!viewing())return;
-  if(counter){el.querySelector('.unit-hp').textContent=event.unitHp;el.classList.toggle('defeated',!event.unitHp);}
-  else monster.querySelector('.enemy-hp').textContent=event.monsterHp;
-  DrawSound.cue(counter?'hunt-counter':'hunt-hit');
-  if(!motion.matches){
-   impact(target,counter,event.damage);
-   const recoil=(counter?el:figure).animate?.([
-    {transform:'none'},{transform:shift(counter?6:4,.975),offset:.2},
-    {transform:shift(-2,1),offset:.6},{transform:'none'}
-   ],{duration:counter?200:138,easing:'ease-out'});
-   const cancel=()=>recoil?.cancel();
-   stopScene=cancel;
-   try{await recoil?.finished.catch(()=>{});}
-   finally{if(stopScene===cancel)stopScene=null;}
+  const slot=$('huntDeck').querySelector('[data-slot="'+event.slot+'"]');
+  const monster=$('huntEnemy').firstElementChild;
+  if(!slot||!monster)return;
+  const counter=event.unitHp!==undefined;
+  const figure=monster.querySelector('.hunt-figure');
+  const target=counter?slot:monster;
+  const attacker=counter?figure:slot;
+  const side=event.slot%3===0?-1:1;
+  const fatal=counter&&event.unitHp===0;
+  const jobs=[],layers=[];
+  const cancel=()=>{for(const job of jobs)job.cancel();};
+  const move=(el,frames,duration,easing='ease-out')=>{
+   const job=el.animate(frames,{duration,easing,fill:'both'});
+   jobs.push(job);
+   return job.finished.catch(()=>{});
+  };
+  const enabled=()=>viewing()&&!document.hidden&&!motion.matches&&!motion.lite&&!!slot.animate;
+  stopScene=cancel;
+  try{
+   if(enabled()){
+    slot.classList.add(counter?'under-claw':'charging');
+    // Keep the monster's stats fixed as its illustration draws back and lunges.
+    const aim=(event.slot%3-1)*15;
+    await move(attacker,counter?[
+     {transform:'none'},
+     {offset:.56,transform:'translateY(-7px) scale(.93)',easing:'ease-in'},
+     {transform:'translate('+aim+'px,19px) scale(1.19)'}
+    ]:[
+     {transform:'none'},
+     {offset:.32,transform:'translateY(4px) scale(.98)'},
+     {transform:'translate('+(-aim*.4)+'px,-16px) scale(1.06)'}
+    ],counter?245:112,'linear');
+   }
+   if(!viewing())return;
+   if(counter){
+    slot.querySelector('.unit-hp').textContent=event.unitHp;
+    slot.classList.toggle('defeated',!event.unitHp);
+   }else monster.querySelector('.enemy-hp').textContent=event.monsterHp;
+   if(!enabled())return;
+   DrawSound.cue(counter?'hunt-counter':'hunt-hit');
+   const duration=counter?(fatal?465:355):196;
+   const hit=node('span',undefined,'hunt-impact');
+   hit.setAttribute('aria-hidden','true');
+   const cuts=wound(counter,side);
+   const damage=node('b','−'+event.damage);
+   hit.append(cuts,damage);target.append(hit);layers.push(hit);
+   move(attacker,[{transform:getComputedStyle(attacker).transform},{transform:'none'}],duration,settleEase);
+   move(counter?slot:figure,[
+    {transform:'none'},
+    {offset:.24,transform:counter?'translate('+side*6+'px,11px) scale(.94)':'translate('+side*5+'px,-5px) scale(.97)'},
+    {offset:.58,transform:'translateY(-2px)'},{transform:'none'}
+   ],duration);
+   move(cuts,[{clipPath:counter?'inset(0 0 100% 0)':'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],counter?145:90);
+   if(fatal){
+    // Separate the two sides of the actual portrait along a jagged tear.
+    const portrait=slot.querySelector('.card-portrait');
+    const seam=side<0?'0 87%,28% 61%,25% 72%,48% 43%,47% 51%,76% 20%,73% 28%,100% 9%':
+     '0 9%,27% 28%,24% 20%,53% 51%,52% 43%,75% 72%,72% 61%,100% 87%';
+    for(const dir of [-1,1]){
+     const torn=portrait.cloneNode(true);
+     torn.classList.add('torn');
+     const y=dir===1?'100%':'0%';
+     torn.style.clipPath='polygon('+seam+',100% '+y+',0 '+y+')';
+     slot.append(torn);layers.push(torn);
+     move(torn,[{opacity:1,transform:'none',offset:.22},
+      {opacity:0,transform:'translate('+(-dir*side*15)+'%,'+dir*27+'%)'}],duration,'ease-in');
+    }
+   }
+   await move(hit,[{opacity:1},{offset:.7,opacity:1},{opacity:0}],duration);
+  }finally{
+   cancel();
+   for(const layer of layers)layer.remove();
+   slot.classList.remove('under-claw','charging');
+   if(stopScene===cancel)stopScene=null;
   }
  }
  async function playBattle(out, fromNavigation){

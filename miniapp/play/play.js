@@ -770,7 +770,7 @@ async function route(){
   if(id==='tool-quests')dealIn($(id),'.daily-task,.job-poster');
   if(id==='settings')dealIn($(id),'.settings-group,.premium-banner');
   if(id==='battle')dealIn($('battleDeck'),'.battle-slot');
-  if(id==='home')liftIn($('stage'));
+  if(id==='home'&&!trip)liftIn($('stage'));
  }
  if(id===collectionPane)renderCollections(busy||!!pending||!state);
  void SeasonUI.open(id);
