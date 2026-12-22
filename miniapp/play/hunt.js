@@ -95,8 +95,7 @@ const HuntUI=(()=>{
    if(!done)task.href={draw:'#home',craft:'#tool-craft',break:'#tool-shuffle'}[q.kind];
    const mark=node('span',done?'✓':'');
    if(!done){
-    const source={draw:'nav a[href="#home"]',craft:'nav a[href="#tool-craft"]',break:'.quick-links a[href="#tool-shuffle"]'}[q.kind];
-    mark.append(document.querySelector(source+' svg').cloneNode(true));
+    mark.append(relic({draw:'ticket',craft:'anvil',break:'shuffle'}[q.kind]));
    }
    const copy=node('div',titles[q.kind]);
    if(done){
@@ -127,8 +126,7 @@ const HuntUI=(()=>{
  }
  function pay(n){
   const el=node('span','+'+n,'hunt-pay');
-  const coin=document.querySelector('.purse summary svg').cloneNode(true);
-  coin.querySelector('defs')?.remove();coin.removeAttribute('id');
+  const coin=relic('coin');
   el.prepend(coin);el.setAttribute('aria-label',n+' '+I18n.crowns(n));return el;
  }
  function pick(i){

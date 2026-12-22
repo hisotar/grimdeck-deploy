@@ -43,7 +43,7 @@ const SeasonUI=(()=>{
   $('topStatus').textContent=data.rows.length?t(`Влияние: +${spin} за крутку, +${task} за задание, +${contract} за заказ.`,`Influence: +${spin} per spin, +${task} per quest, +${contract} per contract.`):t('В этом сезоне пока нет игроков.','No players this season yet.');
   const me=data.rows.find(p=>p.id===data.me);
   const self=$('topSelf');
-  self.replaceChildren(node('span',t('Мой профиль','My profile')+'  ›'));
+  self.replaceChildren(node('span',t('Мой профиль','My profile'),'self-label'));
   if(me){
    self.prepend(node('span',String(me.rank)),portrait(me.avatar,me.frame));
    self.append(node('span',number.format(me.influence)),$('profile').querySelector('.influence-icon').cloneNode(true));
@@ -181,6 +181,11 @@ const SeasonUI=(()=>{
    status.replaceChildren(node('span',(e.status?e.message:t('Не удалось загрузить данные','Could not load data'))+' '),button(t('Повторить','Retry'),()=>open(pane)));
   }
  }
+ function header(identity){
+  const link=$('playerLink');
+  link.replaceChildren(portrait(identity.avatar,identity.frame),node('bdi',identity.name));
+  link.title=identity.name;
+ }
  function saved(identity){
   confirmedIdentity=identity;
   if(topData&&targetPane()==='tool-rank'){
@@ -204,5 +209,5 @@ const SeasonUI=(()=>{
   for(const tile of area.querySelectorAll('[data-choice]'))tile.setAttribute('aria-pressed',String(tile.dataset.choice===selected));
   for(const b of area.querySelectorAll('[data-profile-save]'))b.disabled=blocked||(b.dataset.choice!==undefined&&b.dataset.choice===selected);
  }
- return {open,block,profileId,saved};
+ return {open,block,profileId,saved,header};
 })();

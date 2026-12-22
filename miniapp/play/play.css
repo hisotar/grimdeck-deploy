@@ -531,7 +531,6 @@ dialog h2{font-size:26px}
  display:grid;grid-template-columns:44px 1fr 44px;gap:6px;border:0;color:var(--ink);
  background:linear-gradient(#090e13f7,#0b131acf 70%,transparent);
 }
-.wolf-profile{justify-self:center;width:44px;height:44px;border:1.5px solid #deb980;border-radius:50%;background:#0b1016 url(/art/mobile/wolf.webp) center 46%/142% auto;box-shadow:0 1px 6px #0008}
 #openSettings{padding:8px;color:#f2dfbd;background:transparent;border:0;box-shadow:none}
 :is(#openSettings,.refill,.quick-links,.album-filter,nav) svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.45}
 .purse{min-width:0}
@@ -688,7 +687,7 @@ body:not([data-pane=home])::before{background-size:100% 100%,100% min(calc(var(-
 .mini-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
 .mini-card-name{font:600 clamp(12px,3.4vw,16px)/1.1 var(--serif)}
 .mini-card.is-owned{background:#0f1922}
-.is-missing .mini-card-art::after{background:linear-gradient(#0d161e66,#090f13a6),url(/art/mobile/wing.webp) center/cover}
+.is-missing .mini-card-art::after{display:none}
 .mini-count,.mini-card.is-missing{background:#0e171e}
 #pack .draw-stage{--card-width:min(52vw,calc(var(--unit) * 29),224px)}
 
@@ -1226,10 +1225,10 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
  .preference-switch::after,.purse .disclosure,.premium-panel summary .line-icon:last-child{
   transition:transform .23s var(--settle),background-color .18s
  }
- main :is(button:not(.front),.quick-links a,.daily-task,.season-row,.set-cover a,.hunt-link,.wolf-profile){
+ main :is(button:not(.front),.quick-links a,.daily-task,.season-row,.set-cover a,.hunt-link,.player-name){
   transition:scale .17s var(--press),color .16s,border-color .16s
  }
- main :is(button:enabled:not(.front),.quick-links a,.daily-task,.season-row,.set-cover a,.hunt-link,.wolf-profile):active{
+ main :is(button:enabled:not(.front),.quick-links a,.daily-task,.season-row,.set-cover a,.hunt-link,.player-name):active{
   scale:.973;transition-duration:65ms
  }
  dialog[open],.purse[open] .balance,#profileEditor:not([hidden]),.history-entry[open]>div,
@@ -1385,9 +1384,6 @@ body .game-header{
  background:var(--paper);grid-template-columns:1fr auto 40px 40px;gap:4px;
  border-bottom:1px solid #ffffff0f
 }
-.brand{display:flex;align-items:center;gap:7px;white-space:nowrap;font:bold clamp(11px,3.55vw,16px) var(--ui)}
-.brand svg{width:24px}
-.game-header .wolf-profile{order:2;width:36px;height:36px;border-color:#554937;box-shadow:none}
 .game-header #openSettings{order:3;width:40px}
 .game-header .purse summary{font:600 14px var(--ui);gap:10px}
 .game-header .purse summary svg:not(.disclosure){width:20px}
@@ -1401,16 +1397,13 @@ body nav a[aria-current] svg{filter:none}
 #home h1,body #album h1,body .deck-tool>h1,.season-hero h1{font:600 clamp(32px,9vw,40px)/1.1 var(--serif);letter-spacing:0;text-shadow:none;text-align:left}
 #home .wordmark span{font:14px var(--ui);text-transform:none;letter-spacing:0}
 #home .wordmark span::before,#home .wordmark span::after{display:none}
-#stage:not([data-r])::before{
+#stage .table-art{
  display:block;width:auto;height:auto;transform:none;border:0;border-radius:0;box-shadow:none;
  content:"";position:absolute;inset:0 calc(-1 * var(--pad));pointer-events:none;
  background:url(/art/mobile/atlas.webp) center/cover no-repeat;
  mask-image:linear-gradient(transparent,#000 13%,#000 85%,transparent);filter:saturate(.66)
 }
-#stage:not([data-r]) :is(.wing,.stack,.contact,.draw-card){opacity:0}
-#stage .wing,#stage .stack,#stage .back,#shuffleScene .shuffle-stack i{
- background:#241f19 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'%3E%3Cg fill='none' stroke='%23bf9255'%3E%3Crect x='5' y='5' width='90' height='140' rx='5'/%3E%3Ccircle cx='50' cy='75' r='25'/%3E%3C/g%3E%3Cpath fill='%23e3b576' d='M50 50Q53 72 75 75Q53 78 50 100Q47 78 25 75Q47 72 50 50'/%3E%3C/svg%3E") center/100% 100% no-repeat;border:1px solid #987443
-}
+#stage:not([data-r]):not(.turning) :is(.wing,.stack,.contact,.draw-card){opacity:0}
 #home .spin-line b,#home .refill{font:14px var(--ui);color:var(--muted)}
 #home .spin-line:before,#home .spin-line:after{display:none}
 #home .actions{grid-template-columns:1fr 24%}
@@ -1447,7 +1440,6 @@ body .daily-task{font:15px var(--ui)}
 body .shuffle-info{font:14px var(--ui)}
 body .shuffle-panel .shuffle-loot{background:var(--panel)}
 @media(max-width:365px){
- .brand{font-size:0;gap:0}
  #home .wordmark{margin-top:8px}
  body .game-header{grid-template-columns:1fr auto 38px 38px}
 }
@@ -1519,3 +1511,115 @@ body .shuffle-panel .shuffle-loot{background:var(--panel)}
 #tool-craft #craftSpinList .craft-recipe{gap:6px}
 #tool-craft #craftSpinList button.primary{margin-top:4px}
 #tool-craft #craftSpinList .craft-recipe strong{font:600 16px var(--ui)}
+
+/* 2.1 • Profile, illustrated inventory and outline controls */
+body .game-header{grid-template-columns:minmax(0,1fr) minmax(0,max-content) 40px}
+.game-header .purse{max-width:min(43vw,216px)}
+.game-header .purse summary{grid-template-columns:auto auto 12px;gap:6px}
+.game-header .purse summary>span{border:none;gap:3px}
+.player-name{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;text-decoration:none;color:var(--ink);font:700 clamp(14px,4vw,18px) var(--ui)}
+.player-name bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-name .season-portrait{width:41px;height:41px;flex:none}
+@media(max-width:359px){
+ .game-header .purse summary{gap:3px;font-size:12px}
+ .player-name{gap:4px}
+ .player-name .season-portrait{width:35px;height:35px}
+}
+body main .season-portrait[data-frame]{padding:0!important;outline:0!important;border:none;background:none;box-shadow:none;isolation:isolate}
+body main .season-portrait[data-frame]::before{display:none}
+body main .season-portrait[data-frame]::after{
+ content:'';position:absolute;inset:0;z-index:1;pointer-events:none;transform:none;
+ background:url(/art/mobile/frames21.webp) var(--fx,0%) var(--fy,0%) /300% 300% no-repeat;
+ border:none;box-shadow:none;clip-path:inset(1% 0 3%);border-radius:0
+}
+.season-portrait:is([data-frame=copper],[data-frame=ivy],[data-frame=regal]){--fx:50%}
+.season-portrait:is([data-frame=steel],[data-frame=frost],[data-frame=eclipse]){--fx:100%}
+.season-portrait:is([data-frame=ember],[data-frame=ivy],[data-frame=frost]){--fy:47%;--dy:-4%}
+.season-portrait:is([data-frame=blood],[data-frame=regal],[data-frame=eclipse]){--fy:93%;--dy:-4%}
+body .season-portrait .season-face{width:75%;height:75%;transform:translateY(var(--dy,-1%));border:0}
+body .season-portrait[data-frame=steel] .season-face{width:80%;height:80%}
+body .edit-badge{z-index:2}
+body nav a svg,body nav a[aria-current] svg{stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;filter:none;width:24px;height:24px}
+body nav a{color:#b4afa7}
+body nav a[aria-current]{background:#302922;border-radius:26px;color:#edbc7c}
+body nav{padding:5px 4px calc(5px + var(--foot));box-shadow:0 -1px #ffffff12}
+#openSettings svg,.refill svg,.draw-count svg,.deck-back svg{color:#c6bfb6}
+#gameScroll .deck-back{display:inline-flex;align-items:center;background:none;padding:0;box-shadow:none}
+#gameScroll .deck-arrow{width:22px;height:22px;flex:none;display:block}
+#gameScroll :is(#tool-quests,#tool-craft,#tool-rank,#tool-shuffle)>.deck-back{justify-content:center;top:16px;min-height:44px;width:40px}
+#gameScroll :is(#tool-quests,#tool-craft,#tool-rank,#tool-shuffle) h1{line-height:44px}
+#gameScroll :is(.settings-group,.premium-banner) .line-icon:last-child{width:18px;height:18px;flex:none;stroke-width:2}
+#home .quick-links a:after,#setPages :is(.prev,.next):after,#shuffleLootTitle button:after,#topSelf>.self-label:after{
+ content:'';display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:1.6px 1.6px 0 0;
+ transform:rotate(45deg);margin:0 3px 1px 5px;vertical-align:middle;flex:none
+}
+#setPages .prev:after{transform:rotate(-135deg)}
+#shuffleLootTitle button[aria-expanded=true]:after{transform:rotate(135deg)}
+#home .quick-links a{gap:12px}
+#gameScroll .daily-task>span:first-child{width:32px}
+#gameScroll .material-list button span:first-child{gap:7px}
+.relic{display:inline-block;flex:none;width:22px;height:22px;vertical-align:middle;mix-blend-mode:screen;filter:contrast(1.12)}
+.relic:before{content:'';display:block;width:100%;height:100%;background:url(/art/mobile/items21.webp) var(--cell)/500% 500% no-repeat}
+.relic:is(.ticket,.spins,.dust2,.dust10):before{background-image:url(/art/mobile/prizes21.webp)}
+.relic.coin{--cell:50% 25%}
+.relic.dust{--cell:75% 25%}
+.relic.shuffle{--cell:0% 25%}
+.relic.orders{--cell:25% 25%}
+.relic.anvil{--cell:75% 0%}
+.relic.C{--cell:0% 50%}
+.relic.R{--cell:25% 50%}
+.relic.E{--cell:50% 50%}
+.relic.L,.relic.legendary{--cell:75% 50%}
+.relic.M,.relic.mythic{--cell:100% 50%}
+.relic.draw{--cell:0% 75%}
+.relic.craft-icon.shuffle{--cell:25% 75%}
+.relic.arena{--cell:50% 75%}
+.relic.arenaHealth{--cell:75% 75%}
+.relic.spins,.relic.ticket{--cell:0% 75%}
+.relic.dust2{--cell:25% 75%}
+.relic.dust10{--cell:50% 75%}
+.quick-links .relic{width:34px;height:34px}
+.daily-task>span:first-child .relic,.material-list .relic{width:30px;height:30px}
+.hunt-pay .relic{width:19px;height:19px}
+
+/* A shared first paint remains under each independent high-resolution card. */
+body .media.quick-art,body .card-portrait .media.quick-art:has(img){
+ background-image:url(/art/mobile/quick21.webp);background-size:800% 800%;background-repeat:no-repeat
+}
+.media.engraved,.card-portrait .media.engraved{
+ background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--tone) 24%,#131110),#161211 76%);
+ color:var(--tone);container-type:inline-size
+}
+.engraved b{font:500 35cqw/1 Georgia,serif;transform:translateY(-28%);text-shadow:0 2px 6px #0008}
+.engraved small{position:absolute;top:57%;font:600 10cqw/1 var(--serif);letter-spacing:.1em}
+.engraved:before{content:'';position:absolute;inset:5%;border:1px solid currentColor;opacity:.5;border-radius:4px}
+.engraved:after{content:'';position:absolute;top:19%;width:44%;aspect-ratio:1;border:1px solid currentColor;transform:rotate(45deg);opacity:.42}
+#stage .table-art{opacity:1;z-index:0}
+#stage:is(.turning,[data-r]) .table-art{opacity:0}
+#stage .back,#pack-stage .back,#stage .stack,#stage .wing,#pack-stage .stack,
+#shuffleScene .shuffle-stack i,.is-missing .media,.craft-stack i,.pack-back{
+ background:#191310 url(/art/mobile/backs21.webp) left center/200% 100% no-repeat;border:0;border-radius:6% / 4%
+}
+#stage.sealed .back,#pack-stage.sealed .back,.is-missing .media[data-r=M],.craft-stack[data-r=M] i,.tile[data-r=M] .pack-back{background-position:right center}
+.draw-stage .draw-card{transform-style:preserve-3d}
+.draw-stage.turning .draw-card{will-change:transform}
+.draw-stage.turning .back:after{
+ content:'';position:absolute;inset:0;border-radius:inherit;
+ background:linear-gradient(112deg,transparent 35%,#fff5bf55 49%,transparent 62%) 100% 0 / 300% 100%;
+ animation:seal-sheen calc(var(--turn-time) * .5) ease-in-out forwards
+}
+.draw-stage.turning.sealed .back{box-shadow:0 0 34px #ca342499,0 12px 30px #0009}
+@keyframes seal-sheen{to{background-position:0 0}}
+@keyframes ready-lift{to{transform:translateY(-3px) scale(1.025);filter:saturate(.88) brightness(1.15)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) #stage .table-art{transition:opacity .26s}
+ html:not([data-motion=off]) #stage.drawing:not([data-r]) .table-art{animation:ready-lift .42s ease-out both}
+ html:not([data-motion=off]) #stage :is(.wing,.stack,.contact){transition:opacity .28s}
+}
+.pack-back{position:absolute;inset:0;pointer-events:none;z-index:5}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) .draw-stage.turning .back{animation:back-arrives .14s ease-out both}
+ html:not([data-motion=off]) #stage.drawing[data-r] .front{animation:card-away .25s ease-out forwards}
+}
+@keyframes back-arrives{from{opacity:0}to{opacity:1}}
+@keyframes card-away{to{opacity:.42;translate:0 6%}}

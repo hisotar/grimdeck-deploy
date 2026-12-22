@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head>
-<meta name="application-version" content="2.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141311"><title data-i18n-text="GrimDeck — The Continent">GrimDeck — Континент</title>
+<meta name="application-version" content="2.1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141311"><title data-i18n-text="GrimDeck — The Continent">GrimDeck — Континент</title>
 <!-- The splash must paint even while the game stylesheet and scripts are still downloading. -->
 <script>try{const m=localStorage.getItem("grimdeck.motion");if(m==="off"||m==="lite")document.documentElement.dataset.motion=m;}catch{}</script>
 <style>
@@ -32,6 +32,8 @@ html[data-motion="off"] #startup{transition:none}html[data-motion="off"] .startu
  @keyframes seal-in{from{opacity:.32;transform:translateY(7px) scale(.98)}}
 }
 </style>
+<link rel="preload" href="/art/mobile/quick21.webp" as="image">
+<link rel="preload" href="/art/mobile/backs21.webp" as="image">
 <link rel="preload" href="/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link id="gameStyle" rel="stylesheet" href="/play.css" media="print" fetchpriority="high" onload="this.media='all'" onerror="this.dataset.failed='true'">
 <link rel="icon" href="/art/mobile/witcher-icon.png"><link rel="preload" as="image" href="/art/mobile/atlas.webp" type="image/webp"><link rel="preload" as="image" href="/art/mobile/wolf.webp" type="image/webp">
@@ -110,24 +112,16 @@ const grimBoot=(()=>{
  <symbol id="sword" viewBox="0 0 24 24"><path d="M3 21l5-5m-5-4 9 9M6 14 17 3l5-1-1 5-11 11" stroke="#eac585" stroke-width="1.8" fill="none"/></symbol>
  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z" fill="#c74637" stroke="#f8c697" stroke-width="1.6"/></symbol>
  <symbol id="hunt-star" viewBox="0 0 24 24"><path class="hunt-star-metal" d="m12 1 2.8 6.8L22 6l-4.8 6 4.8 6-7.2-1.8L12 23l-2.8-6.8L2 18l4.8-6L2 6l7.2 1.8Z"/><path class="hunt-star-etch" d="m12 5 1.6 5.4L18 8.4 15 12l3 3.6-4.4-2L12 19l-1.6-5.4-4.4 2L9 12 6 8.4l4.4 2Z"/></symbol>
- <symbol id="nav-arrow" viewBox="0 0 24 24"><path d="M20 12H4m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="nav-arrow" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#d8a863"/><path fill="url(#brass)" d="M16 1Q18 14 31 16Q18 18 16 31Q14 18 1 16Q14 14 16 1"/></svg>GRIM DECK</span><a class="wolf-profile" href="#profile" aria-label="Мой профиль" data-i18n-aria-label="My profile"></a>
+<a class="player-name" id="playerLink" href="#profile"><span>…</span></a>
  <details class="purse" id="purse">
   <summary aria-label="Баланс" data-i18n-aria-label="Balance">
    <span title="Кроны" data-i18n-title="Crowns">
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-     <defs><linearGradient id="crownMetal" x2=".8" y2="1"><stop stop-color="#ffecaf"/><stop offset=".47" stop-color="#dcac55"/><stop offset="1" stop-color="#835121"/></linearGradient></defs>
-     <circle cx="16" cy="16" r="14" fill="url(#crownMetal)" stroke="#fada95"/>
-     <circle cx="16" cy="16" r="12" fill="none" stroke="#885322"/>
-     <path d="m8 12 4 3 4-6 4 6 4-3-2 8H10Zm2 10h12" fill="#efc670" stroke="#68401a" stroke-linejoin="round" stroke-width="1.4"/>
-    </svg><span id="coins">—</span>
+    <i aria-hidden="true" class="relic coin"></i><span id="coins">—</span>
    </span>
    <span title="Пыль" data-i18n-title="Dust">
-    <svg id="dustIcon" viewBox="0 0 32 32" aria-hidden="true"><path d="m18 1 6 19-10 11L8 18Z" fill="#194a83" stroke="#8ecffb"/>
-     <path d="M18 1 9 18l6-3Z" fill="#aeeaff"/><path d="m18 1-3 14 9 5Z" fill="#509ef3"/><path d="m15 15-1 16 10-11Z" fill="#3175c6"/>
-     <path d="m14 31 1-16 3-14m-10 17 7-3 9 5" stroke="#e0fbff" fill="none"/>
-    </svg><span id="dust">—</span>
+    <i aria-hidden="true" class="relic dust"></i><span id="dust">—</span>
    </span>
    <svg class="disclosure" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" fill="none" stroke="currentColor"/></svg>
   </summary>
@@ -144,7 +138,7 @@ const grimBoot=(()=>{
 </header><div id="questToast" role="status" aria-atomic="true"></div><div id="notice" role="status" data-i18n-text="Loading your collection…">Загружаем коллекцию…</div><button id="retry" hidden data-i18n-text="Retry request">Повторить запрос</button><section id="home">
  <div class="home-scene">
  <div class="wordmark"><h1 data-i18n-text="Deck">Колода</h1><span data-i18n-text="The Witcher">Ведьмак</span></div>
- <div id="stage" class="draw-stage"><div class="wing" aria-hidden="true"></div><div class="stack" aria-hidden="true"></div><div class="contact" aria-hidden="true"></div><div id="card" class="draw-card"><i class="paper-edge" aria-hidden="true"></i><div class="back" aria-hidden="true"></div><button type="button" id="face" class="front" hidden></button></div><div class="draw-result" role="status" aria-atomic="true"><span id="drawRarity"></span><span id="newCardPanel" class="new-card-label" hidden data-i18n-text="New">Новая</span></div></div>
+ <div id="stage" class="draw-stage"><div class="table-art" aria-hidden="true"></div><div class="wing" aria-hidden="true"></div><div class="stack" aria-hidden="true"></div><div class="contact" aria-hidden="true"></div><div id="card" class="draw-card"><i class="paper-edge" aria-hidden="true"></i><div class="back" aria-hidden="true"></div><button type="button" id="face" class="front" hidden></button></div><div class="draw-result" role="status" aria-atomic="true"><span id="drawRarity"></span><span id="newCardPanel" class="new-card-label" hidden data-i18n-text="New">Новая</span></div></div>
 <div class="actions">
  <button id="drawNow" class="primary" type="button" disabled>
   <b data-i18n-text="Spin">Крутить</b>
@@ -164,8 +158,8 @@ const grimBoot=(()=>{
 <div class="refill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="freeTimer"></span></div>
 <p id="drawBoost" class="boost-status" hidden></p>
 <div class="quick-links">
- <a href="#tool-shuffle" data-i18n-text="Shuffle"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M5 4H14L11 22H2ZM18 3L29 7L22 29L11 25ZM20 10L15 15L18 22L23 17Z"/></svg>Перетасовка<small id="shuffleBadge"></small></a>
- <a href="#tool-quests" data-i18n-text="Quests"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M4 3H27Q32 8 27 11H24V23H9Q12 26 9 29H3Q7 24 6 20V9Q6 6 4 3ZM10 8V10H21V8ZM10 13V15H19V13ZM10 18V20H16V18ZM12 25H29Q29 29 25 29H12Z"/></svg>Задания<small id="questBadge"></small></a>
+ <a href="#tool-shuffle" data-i18n-text="Shuffle"><i aria-hidden="true" class="relic shuffle"></i>Перетасовка<small id="shuffleBadge"></small></a>
+ <a href="#tool-quests" data-i18n-text="Quests"><i aria-hidden="true" class="relic orders"></i>Задания<small id="questBadge"></small></a>
 </div>
 </div>
 <p id="localMode" hidden data-i18n-text="Local test mode · 120 starting crowns">Локальный стенд · стартовый баланс 120 монет</p>
@@ -175,7 +169,7 @@ const grimBoot=(()=>{
 </details></section>
  <!-- tool pages -->
  <section id="tool-shuffle" class="deck-tool" aria-label="Перетасовка" hidden data-i18n-aria-label="Shuffle">
-  <a class="deck-back" href="#home"><svg class="deck-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 data-i18n-text="Shuffle">Перетасовка</h1>
+  <a class="deck-back" href="#home"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 data-i18n-text="Shuffle">Перетасовка</h1>
   <div id="shuffleScene" class="shuffle-scene" aria-hidden="true">
    <div class="shuffle-stack"><i></i><i></i><i></i><i></i><i></i></div>
    <div id="shuffleRing" class="shuffle-ring"></div>
@@ -197,7 +191,7 @@ const grimBoot=(()=>{
   </section>
  </section>
  <section id="tool-craft" class="deck-tool" aria-label="Крафт" hidden data-i18n-aria-label="Crafting">
-  <a class="deck-back" href="#home"><svg class="deck-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 data-i18n-text="Crafting">Крафт</h1>
+  <a class="deck-back" href="#home"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 data-i18n-text="Crafting">Крафт</h1>
   <div id="craftOverlay" class="craft-overlay" aria-hidden="true" hidden><div id="craftBench" class="craft-bench">
    <svg class="bench-tools" viewBox="0 0 300 170" preserveAspectRatio="none" aria-hidden="true">
     <g stroke-linecap="round" stroke-linejoin="round">
@@ -241,9 +235,9 @@ const grimBoot=(()=>{
   <section hidden class="craft-inventory" aria-labelledby="craftInventoryTitle"><h2 id="craftInventoryTitle" data-i18n-text="Booster inventory">Инвентарь усилителей</h2><div id="craftInventory" class="craft-list"></div></section>
  </section>
  <section id="tool-quests" class="deck-tool" aria-label="Задания" hidden data-i18n-aria-label="Quests">
-  <a class="deck-back" href="#home"><svg class="deck-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 data-i18n-text="Quests">Задания</h1>
+  <a class="deck-back" href="#home"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 data-i18n-text="Quests">Задания</h1>
   <p class="hunt-note" data-i18n-text="Resets daily at 00:00 MSK">Обновление в 00:00 МСК</p>
-  <a id="questHunt" class="hunt-link hunt-forward" href="#battle" hidden><span data-i18n-text="To the hunt">К охоте</span><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg></a>
+  <a id="questHunt" class="hunt-link hunt-forward" href="#battle" hidden><span data-i18n-text="To the hunt">К охоте</span><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg></a>
   <div class="quest-posting"><div class="quest-plaque" aria-hidden="true" data-i18n-text="NOTICES AND CONTRACTS"><span>✦</span> ОБЪЯВЛЕНИЯ И ЗАКАЗЫ <span>✦</span></div><div id="questBoard" class="quest-board"></div></div>
  </section>
  <section id="tool-collections" class="deck-tool" aria-labelledby="collections-title" hidden>
@@ -276,16 +270,16 @@ const grimBoot=(()=>{
   <div id="battleContract" class="battle-contract"></div>
  </section>
  <section id="hunt" class="deck-tool" aria-label="Охота" hidden data-i18n-aria-label="Hunt">
-  <a class="deck-back" href="#battle"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Battle">Бой</span></a>
+  <a class="deck-back" href="#battle"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Battle">Бой</span></a>
   <div id="huntEnemy"></div>
   <button type="button" id="skipReplay" hidden data-i18n-text="Skip replay">К итогу</button>
   <div id="huntOutcome" role="status" aria-atomic="true"></div>
-  <a id="huntReturn" class="hunt-link" href="#battle" hidden><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Return to battle">Вернуться к бою</span></a>
+  <a id="huntReturn" class="hunt-link" href="#battle" hidden><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Return to battle">Вернуться к бою</span></a>
   <p id="huntIntent" class="hunt-intent" hidden></p><div id="huntDeck" class="battle-table"></div>
   <button id="resumeHunt" class="primary hunt-wide" type="button" hidden disabled data-i18n-text="Resume battle">Продолжить бой</button>
  </section>
  <section id="tool-rank" class="deck-tool season-view" aria-labelledby="topTitle" hidden>
- <a class="deck-back" href="#home"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Deck">Колода</span></a>
+ <a class="deck-back" href="#home"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Deck">Колода</span></a>
  <div class="season-hero"><svg class="pennants" viewBox="0 0 68 50" aria-hidden="true"><path stroke="#a59470" d="M54 2v41M25 12v36"/><path fill="#8b3030" d="M54 4C43 0 42 12 27 6l8 6-8 5c14 6 17-6 27-2ZM25 14Q16 20 3 15l6 6-6 4Q15 30 25 23Z"/></svg><h1 id="topTitle" data-i18n-text="Season leaderboard">Топ сезона</h1>
   <div id="topSeason" class="season-period" hidden>
    <div><span data-i18n-text="Current season">Текущий сезон</span><strong id="topMonth"></strong></div>
@@ -293,16 +287,16 @@ const grimBoot=(()=>{
   </div>
  </div>
  <p id="topStatus" role="status"></p><ol id="topRows" class="season-rows"></ol>
-  <a href="#profile" id="topSelf" class="profile-link season-profile-link"><span data-i18n-text="My profile">Мой профиль</span><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg></a>
+  <a href="#profile" id="topSelf" class="profile-link season-profile-link"><span data-i18n-text="My profile">Мой профиль</span><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg></a>
 
 </section>
 <section id="glory" class="deck-tool season-view" aria-labelledby="gloryTitle" hidden>
- <a class="deck-back" href="#battle"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Battle">Бой</span></a>
+ <a class="deck-back" href="#battle"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Battle">Бой</span></a>
  <div class="season-hero"><p class="season-kicker" data-i18n-text="ARENA · SEASON LEADERBOARD">АРЕНА · СЕЗОННЫЙ РЕЙТИНГ</p><h1 id="gloryTitle" data-i18n-text="Glory">Слава</h1><p data-i18n-text="The arena is closed for now. Rankings will appear after the first PvP battles.">Арена пока закрыта. Здесь появятся места после первых PvP-боёв.</p></div>
  <div class="season-panel"><h2 data-i18n-text="Season rewards">Награды сезона</h2><p data-i18n-text="Only players in prize-winning arena placements receive spins: 1st, 2nd–3rd, 4th–5th and 6th–10th. Influence does not affect rewards.">Крутки получат только игроки на призовых местах арены: 1-е, 2–3-е, 4–5-е и 6–10-е. Влияние на награды не влияет.</p></div>
 </section>
 <section id="profile" class="deck-tool season-view" aria-labelledby="profileTitle" hidden>
- <a id="profileBack" class="deck-back" href="#tool-rank"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Leaderboard">Топ</span></a>
+ <a id="profileBack" class="deck-back" href="#tool-rank"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Leaderboard">Топ</span></a>
  <p id="profileStatus" role="status"></p>
  <div id="profileContent" hidden>
   <div class="profile-hero">
@@ -338,18 +332,18 @@ const grimBoot=(()=>{
  <h2 class="chapter-title" data-i18n-text="Game">Игра</h2>
  <div class="settings-group">
   <button id="sound" type="button" role="switch" aria-checked="true"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></svg><span data-i18n-text="Sound">Звук</span><i class="preference-switch" aria-hidden="true"></i></button>
-  <a href="#settings-motion"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 2v6m-3-3h6m-2 9v7m-3-3h6"/></svg><span data-i18n-text="Animations">Анимации</span><small id="motionMode"></small><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
-  <a href="#settings-language"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg><span data-i18n-text="Language">Язык</span><small data-i18n-text="English">Русский</small><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
+  <a href="#settings-motion"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 2v6m-3-3h6m-2 9v7m-3-3h6"/></svg><span data-i18n-text="Animations">Анимации</span><small id="motionMode"></small><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  <a href="#settings-language"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/></svg><span data-i18n-text="Language">Язык</span><small data-i18n-text="English">Русский</small><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
  </div>
  <h2 class="chapter-title" data-i18n-text="Player">Игрок</h2>
  <div class="settings-group">
-  <a href="#profile"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 8 0 0 1 16 0z"/></svg><span data-i18n-text="My profile">Мой профиль</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
-  <a href="#settings-history"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 7M3 6v6h5m4-5v6l3 2"/></svg><span data-i18n-text="Spin history">История круток</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
-  <a href="#settings-invite"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 20a7 7 0 0 1 14 0m0-10h8m-4-4v8"/></svg><span data-i18n-text="Invite a friend">Пригласить друга</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
-  <a href="#settings-guide"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg><span data-i18n-text="How to play">Как играть</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></a>
+  <a href="#profile"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 8 0 0 1 16 0z"/></svg><span data-i18n-text="My profile">Мой профиль</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  <a href="#settings-history"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 7M3 6v6h5m4-5v6l3 2"/></svg><span data-i18n-text="Spin history">История круток</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  <a href="#settings-invite"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 20a7 7 0 0 1 14 0m0-10h8m-4-4v8"/></svg><span data-i18n-text="Invite a friend">Пригласить друга</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  <a href="#settings-guide"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg><span data-i18n-text="How to play">Как играть</span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
  </div>
  <details class="premium-panel">
-  <summary class="premium-banner"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-3 12H5Zm4 15h12"/></svg><span><span data-i18n-text="Premium">Премиум</span><small data-i18n-text="Benefits · Coming soon">Преимущества · Скоро</small></span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></summary>
+  <summary class="premium-banner"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-3 12H5Zm4 15h12"/></svg><span><span data-i18n-text="Premium">Премиум</span><small data-i18n-text="Benefits · Coming soon">Преимущества · Скоро</small></span><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
   <div class="settings-panel">
   <ul>
    <li data-i18n-text="Double the chance of drawing a mythic card">Удвоенный шанс получить мифическую карту</li>
@@ -364,7 +358,7 @@ const grimBoot=(()=>{
  </details>
 </section>
 <section id="settings-motion" class="deck-tool settings-view" aria-labelledby="settings-motion-title" hidden>
- <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
+ <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
  <h1 id="settings-motion-title" tabindex="-1" data-i18n-text="Animations">Анимации</h1>
  <div class="settings-panel">
   <p data-i18n-text="Light mode keeps short transitions and quick card flips. The background stays still. Battles and crafting go straight to the result.">В лёгком режиме остаются короткие переходы и быстрый разворот карт. Фон неподвижен. В бою и крафте сразу виден результат.</p>
@@ -373,7 +367,7 @@ const grimBoot=(()=>{
  </div>
 </section>
 <section id="settings-invite" class="deck-tool settings-view" aria-labelledby="settings-invite-title" hidden>
- <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
+ <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
  <h1 id="settings-invite-title" tabindex="-1" data-i18n-text="Invite a friend">Пригласить друга</h1>
  <div class="settings-panel">
   <p data-i18n-text="You earn five spins when a new player joins with your link and completes their first spin. One reward per friend. Closed beta access rules still apply.">Ты получишь пять круток, когда новый игрок зайдёт по твоей ссылке и сделает первую крутку. Награда выдаётся один раз за друга. Правила доступа к закрытой бете не меняются.</p>
@@ -386,7 +380,7 @@ const grimBoot=(()=>{
  </div>
 </section>
 <section id="settings-history" class="deck-tool settings-view" aria-labelledby="settings-history-title" hidden>
- <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
+ <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
  <h1 id="settings-history-title" tabindex="-1" data-i18n-text="Spin history">История круток</h1>
  <div class="settings-panel history-panel">
   <p><span data-i18n-text="Spins recorded:">Круток в истории:</span> <strong id="historyTotal">—</strong></p>
@@ -396,14 +390,14 @@ const grimBoot=(()=>{
  </div>
 </section>
 <section id="settings-language" class="deck-tool settings-view" aria-labelledby="settings-language-title" hidden>
- <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
+ <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
  <h1 id="settings-language-title" tabindex="-1" data-i18n-text="Language">Язык</h1>
  <div class="settings-panel">
   <div class="settings-options"><button type="button" lang="ru" data-language="ru">Русский</button><button type="button" lang="en" data-language="en">English</button></div>
  </div>
 </section>
 <section id="settings-guide" class="deck-tool settings-view" aria-labelledby="settings-guide-title" hidden>
- <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
+ <a class="deck-back settings-back" href="#settings"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Settings">Настройки</span></a>
  <h1 id="settings-guide-title" tabindex="-1" data-i18n-text="How to play">Как играть</h1>
  <ol class="settings-guide">
   <li><span aria-hidden="true" class="setting-sigil"><svg viewBox="0 0 24 24" focusable="false"><rect x="6" y="3" width="13" height="18" rx="2"/><path d="M3 6v13m7-7 2.5-3.5L15 12l-2.5 3.5z"/></svg></span><div><h2 data-i18n-text="Spins & rarity">Крутки и редкость</h2><p data-i18n-text="Open 1, 10 or 50 cards. Free and earned spins are spent before crowns. Mythic cards are the rarest.">Открывай по 1, 10 или 50 карт. Сначала расходуются бесплатные и заработанные крутки, потом кроны. Мифические карты — самые редкие.</p></div></li>
@@ -419,7 +413,7 @@ const grimBoot=(()=>{
  <div class="album-controls"><div class="album-tabs"><a href="#album" data-i18n-text="Cards">Карты</a><a href="#tool-collections" data-i18n-text="Sets">Наборы</a></div>
  <label class="album-filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h4m5 0h11M2 12h12m5 0h3M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>
  <select id="filterRarity" aria-label="Редкость" data-i18n-aria-label="Rarity"><option value="" data-i18n-text="All rarities">Все редкости</option></select></label></div>
- <div id="albumGrid"></div></section><section id="pack" hidden><a class="deck-back" href="#home"><svg class="deck-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 id="packTitle" data-i18n-text="Results">Результаты</h1><div id="pack-stage" class="draw-stage"><div class="stack" aria-hidden="true"></div><div class="contact" aria-hidden="true"></div><div id="pack-card" class="draw-card"><i class="paper-edge" aria-hidden="true"></i><div class="back" aria-hidden="true"></div><button type="button" id="pack-face" class="front" hidden></button></div><div class="draw-result" role="status" aria-atomic="true"><span id="pack-drawRarity"></span><span id="pack-newCardPanel" class="new-card-label" hidden data-i18n-text="New">Новая</span></div></div><div id="packRest" hidden><h2 data-i18n-text="Other cards">Остальные карты</h2><div class="grid" id="packGrid"></div><p id="summary"></p></div></section>
+ <div id="albumGrid"></div></section><section id="pack" hidden><a class="deck-back" href="#home"><svg class="deck-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-arrow"/></svg><span data-i18n-text="Deck">Колода</span></a><h1 id="packTitle" data-i18n-text="Results">Результаты</h1><div id="pack-stage" class="draw-stage"><div class="stack" aria-hidden="true"></div><div class="contact" aria-hidden="true"></div><div id="pack-card" class="draw-card"><i class="paper-edge" aria-hidden="true"></i><div class="back" aria-hidden="true"></div><button type="button" id="pack-face" class="front" hidden></button></div><div class="draw-result" role="status" aria-atomic="true"><span id="pack-drawRarity"></span><span id="pack-newCardPanel" class="new-card-label" hidden data-i18n-text="New">Новая</span></div></div><div id="packRest" hidden><h2 data-i18n-text="Other cards">Остальные карты</h2><div class="grid" id="packGrid"></div><p id="summary"></p></div></section>
 <section id="detail" class="card-view" aria-labelledby="detailTitle" hidden>
  <div id="detailArt" class="card-view-art"></div>
  <div class="card-view-copy">
@@ -431,4 +425,4 @@ const grimBoot=(()=>{
  <div class="card-view-actions"><button id="detailBack" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 7-7m-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n-text="Go back">Вернуться</span></button></div>
 </section>
 </div>
-<nav aria-label="Разделы" data-i18n-aria-label="Sections"><a href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M7 3H3L0 19L5 20ZM25 3H29L32 19L27 20ZM9 2H23V28H9ZM16 6Q15 14 10 15Q15 16 16 24Q17 16 22 15Q17 14 16 6"/></svg><span data-i18n-text="Deck">Колода</span></a><a href="#album"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M4 5L21 2L27 6V29H5Q2 28 2 25V9Q2 6 4 5ZM8 8H25V23H8ZM16 9L11 15L16 22L21 15ZM5 25Q3 26 5 27H24V25ZM5 7H6V23H5Z"/></svg><span data-i18n-text="Collection">Коллекция</span></a><a href="#battle"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M15 1L11 5Q4 7 4 15L1 26L8 24L13 29L12 20L6 14L14 17L16 31L18 17L26 14L20 20L19 29L24 24L31 26L28 15Q28 7 21 5L17 1L16 13Z"/></svg><span data-i18n-text="Battle">Бой</span></a><a href="#tool-craft"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M2 12L10 3L15 7L6 16ZM9 13L12 10L18 16L15 19ZM17 21L20 18L30 26L26 30ZM17 5L22 1L31 10L27 15ZM19 9L22 12L5 30L1 26Z"/></svg><span data-i18n-text="Craft">Крафт</span></a><a href="#tool-rank"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M1 7L10 15L16 3L22 15L31 7L27 23H5ZM16 12L13 18L16 21L19 18ZM5 25H27V28H5Z"/></svg><span data-i18n-text="Top">Топ</span></a></nav></main><dialog id="deckPicker" aria-labelledby="deckPickerTitle"><h2 id="deckPickerTitle" data-i18n-text="Choose a card">Выбор карты</h2><form method="dialog"><button value="cancel" autofocus data-i18n-text="Close">Закрыть</button></form><div id="deckChoices"></div></dialog><dialog id="clearConfirm" aria-labelledby="clearTitle"><h2 id="clearTitle" data-i18n-text="Delete all cards?">Удалить все карты?</h2><p data-i18n-text="All cards and duplicates will be removed from your collection. You will not receive dust. This cannot be undone.">Все карты и копии исчезнут из твоей коллекции. Пыль не начислится. Отменить удаление нельзя.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Delete all cards">Удалить все карты</button></form></dialog><dialog id="dustConfirm" aria-labelledby="dustConfirmTitle"><h2 id="dustConfirmTitle" data-i18n-text="Clear dust?">Обнулить пыль?</h2><p data-i18n-text="You will lose all your dust but keep your cards, spins and crowns.">Вся пыль исчезнет. Карты, крутки и кроны останутся.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Clear dust">Обнулить пыль</button></form></dialog></body></html>
+<nav aria-label="Разделы" data-i18n-aria-label="Sections"><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h12v17H7zM4 6v15h10M13 8l2.5 3.5L13 15l-2.5-3.5z"/></svg><span data-i18n-text="Deck">Колода</span></a><a href="#album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span data-i18n-text="Collection">Коллекция</span></a><a href="#battle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l4 1 12 13-2 2L4 7zM15 20l5-5m-2 3 3 3M14 8l4-4 3-1-1 4-4 4M9 15l-3 3m-2-3 5 5m-3-2-3 3"/></svg><span data-i18n-text="Battle">Бой</span></a><a href="#tool-craft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l6-6 5 5-6 6zM10 10l11 9-2 2L9 11M13 7l3-3 4 4-1 4-3-3-2 1"/></svg><span data-i18n-text="Craft">Крафт</span></a><a href="#tool-rank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5m-5 1h10"/></svg><span data-i18n-text="Top">Топ</span></a></nav></main><dialog id="deckPicker" aria-labelledby="deckPickerTitle"><h2 id="deckPickerTitle" data-i18n-text="Choose a card">Выбор карты</h2><form method="dialog"><button value="cancel" autofocus data-i18n-text="Close">Закрыть</button></form><div id="deckChoices"></div></dialog><dialog id="clearConfirm" aria-labelledby="clearTitle"><h2 id="clearTitle" data-i18n-text="Delete all cards?">Удалить все карты?</h2><p data-i18n-text="All cards and duplicates will be removed from your collection. You will not receive dust. This cannot be undone.">Все карты и копии исчезнут из твоей коллекции. Пыль не начислится. Отменить удаление нельзя.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Delete all cards">Удалить все карты</button></form></dialog><dialog id="dustConfirm" aria-labelledby="dustConfirmTitle"><h2 id="dustConfirmTitle" data-i18n-text="Clear dust?">Обнулить пыль?</h2><p data-i18n-text="You will lose all your dust but keep your cards, spins and crowns.">Вся пыль исчезнет. Карты, крутки и кроны останутся.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Clear dust">Обнулить пыль</button></form></dialog></body></html>

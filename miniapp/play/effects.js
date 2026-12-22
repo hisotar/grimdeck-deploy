@@ -176,19 +176,19 @@ const Effects=(()=>{
   const finish=()=>{
    cancelAnimationFrame(frame);
    for(const {token,job} of jobs){job.cancel();token.remove();}
-   field.textContent=end.toLocaleString(I18n.locale);
+   field.textContent=shortBalance(end);
    payouts.delete(id);
   };
   function count(now){
    const t=Math.min(1,Math.max(0,(now-epoch-410)/285));
    const value=start+Math.floor((end-start)*t);
-   if(value!==shown){shown=value;field.textContent=value.toLocaleString(I18n.locale);}
+   if(value!==shown){shown=value;field.textContent=shortBalance(value);}
    if(t<1){frame=requestAnimationFrame(count);return;}
    finish();
    accent(icon,[{transform:'scale(1.19)'},{transform:'none'}],255);
   }
   payouts.set(id,finish);
-  field.textContent=start.toLocaleString(I18n.locale);
+  field.textContent=shortBalance(start);
   frame=requestAnimationFrame(count);
  }
  function reward(before,pane){

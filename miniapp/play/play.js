@@ -32,14 +32,6 @@ function dealIn(container,selector,limit=8){
 function liftIn(el){
  return accent(el,[{opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'none'}]);
 }
-const frameUrl='/art/card-frame.webp';
-async function waitForFrame(image){
- // Decode the actual layer that will rotate. A decorative asset must not strand a draw.
- if(!image?.decode)return;
- let timer;
- try{await Promise.race([image.decode().catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,350);})]);}
- finally{clearTimeout(timer);}
-}
 let state, shuffleReadyAt=0, offset=0, busy=false, pending=null, art=new Set(), key, syncing=false, canGrantSpins=false;
 let shuffleMastery, craftRecipes, huntTarget, seasonEndsAt, drawOdds, huntPortraits, contractTactic, legacyHuntStats;
 let spinInfluence=1;
@@ -56,6 +48,7 @@ async function api(path,data,signal){
  return out;
 }
 function accept(out){
+ if(out.profileIdentity)SeasonUI.header(out.profileIdentity);
  const seasonChanged=!!state&&state.season!==out.state.season;
  state=out.state;seasonEndsAt=out.seasonEndsAt;huntTarget=out.huntTarget;
  if(seasonChanged){
@@ -80,27 +73,38 @@ function remember(){try{if(pending)sessionStorage.setItem(key,JSON.stringify(pen
 const artRevision='d30eba3-1';
 const cardArtUrl=(id,preview=false)=>`/art/${preview?'album/':'mobile/'}${id}.webp?v=${artRevision}`;
 const albumArtUrl=id=>cardArtUrl(id,true);
+// quick21.webp is an 8 × 8 grid, ordered by filename, independent of collection order.
+const quickIds=Array.from({length:64},(_,i)=>'WIT_'+(i<36?'C':'R')+String(i<36?i+1:i-35).padStart(2,'0'));
+const quickIndex=new Map(quickIds.map((id,i)=>[id,i]));
 function media(id,locked=false,eager=false,preview=false){
- const el=node('span',locked?'◇':rarities[id[4]][1],'media');el.setAttribute('aria-hidden','true');
- if(!locked&&art.has(id)){
-  const original=cardArtUrl(id), img=new Image();img.alt='';img.loading=eager?'eager':'lazy';img.decoding='async';
-  if(eager&&!preview)img.fetchPriority='high';
-  img.onerror=()=>{
-   img.onerror=()=>img.remove();
-   img.src=preview?original:`/art/${id}.webp`;
-  };
-  img.src=preview?albumArtUrl(id):original;el.append(img);
+ const el=node('span',undefined,'media');el.setAttribute('aria-hidden','true');
+ el.dataset.r=id[4];
+ if(locked)return el;
+ if(!art.has(id)){
+  el.classList.add('engraved');
+  el.append(node('b',rarities[id[4]][1]),node('small',id.slice(4)));
+  return el;
  }
+ const index=quickIndex.get(id);
+ if(index!==undefined){
+  el.classList.add('quick-art');
+  el.style.backgroundPosition=(index%8*100/7)+'% '+(Math.floor(index/8)*100/7)+'%';
+ }
+ const img=new Image();img.alt='';img.loading=eager?'eager':'lazy';img.decoding='async';
+ if(eager&&!preview)img.fetchPriority='high';
+ const urls=[cardArtUrl(id,preview),cardArtUrl(id,!preview)];
+ if(index===undefined)urls.push('/art/'+id+'.webp');
+ img.onerror=()=>{
+  if(urls.length)img.src=urls.shift();
+  else img.remove(); // retain the local preview even if both endpoints fail
+ };
+ img.src=urls.shift();el.append(img);
  return el;
 }
 function cardPortrait(id,eager=false,preview=false){
  const portrait=node('span',undefined,'card-portrait');
  portrait.dataset.r=id[4];
  portrait.append(media(id,false,eager,preview));
- if(art.has(id))return portrait;
- const frame=node('img',undefined,'card-frame');
- frame.alt='';frame.loading=eager?'eager':'lazy';frame.onerror=()=>frame.remove();frame.src=frameUrl;
- portrait.append(frame);
  return portrait;
 }
 function renderDetail(id){
@@ -148,7 +152,7 @@ function warmAlbum(){
  for(const id of albumWarm.keys())if(!ids.includes(id))albumWarm.delete(id);
  for(const id of ids){
   if(!art.has(id)||albumWarm.has(id))continue;
-  const img=new Image();img.decoding='async';img.fetchPriority='low';img.src=albumArtUrl(id);
+  const img=new Image();img.decoding='async';img.fetchPriority='low';img.onerror=()=>albumWarm.delete(id);img.src=albumArtUrl(id);
   albumWarm.set(id,img);void img.decode().catch(()=>{});
  }
 }
@@ -200,44 +204,22 @@ function album(){
  albumKey=key;
 }
 const loot=[
- ['dust',I18n.text('1–5 пыли','1–5 dust'),'M12 3l4 9-4 9-4-9zM3 12h2m14 0h2'],
- ['dust2',I18n.text('Пыль ×2','Dust ×2'),'M12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5Z'],
- ['spins',I18n.text('3 крутки','3 spins'),'M5 9a7 7 0 0 1 12-3l2 2m0-5v5h-5M19 15a7 7 0 0 1-12 3l-2-2m0 5v-5h5'],
- ['dust10',I18n.text('Пыль ×10','Dust ×10'),'M12 2l2 7 7-2-4 5 4 5-7-2-2 7-2-7-7 2 4-5-4-5 7 2Z'],
- ['legendary',I18n.text('Легендарная карта','Legendary card'),'M6 3h12v18H6zM9 12l3-4 3 4-3 4z'],
- ['mythic',I18n.text('Мифическая карта','Mythic card'),'M5 3h14v18H5zM12 6l1.4 4.6L17 12l-3.6 1.4L12 18l-1.4-4.6L7 12l3.6-1.4z']
+ ['dust',I18n.text('1–5 пыли','1–5 dust')],
+ ['dust2',I18n.text('Пыль ×2','Dust ×2')],
+ ['spins',I18n.text('3 крутки','3 spins')],
+ ['dust10',I18n.text('Пыль ×10','Dust ×10')],
+ ['legendary',I18n.text('Легендарная карта','Legendary card')],
+ ['mythic',I18n.text('Мифическая карта','Mythic card')]
 ];
 const percent=new Intl.NumberFormat(I18n.locale,{maximumFractionDigits:2});
 const svgNS='http://www.w3.org/2000/svg';
-// Separate silhouettes and two metal tones keep the emblems readable at 32 px.
-const craftIcons={
- spins:['M4 10 11 4l17 14-6 8Z M3 13h26v4a2.5 2.5 0 0 0 0 5v5H3v-5a2.5 2.5 0 0 0 0-5Z','M5 15h22M5 25h22M11 16v8M20 16l1.2 2.8L24 20l-2.8 1.2L20 24l-1.2-2.8L16 20l2.8-1.2Z'],
- draw:['M13 7V5a3 3 0 0 1 6 0v2M16 6 27 14l-3 12-8 4-8-4-3-12Z','M8 15l8-6 8 6-2 9-6 3-6-3Z M16 12l2 5 4 2-4 2-2 4-2-4-4-2 4-2Z'],
- shuffle:['M16 2 20 5l5 1 1 5 4 5-4 4-1 5-5 1-4 4-4-4-5-1-1-5-4-4 4-5 1-5 5-1Z','M8 15a8 8 0 0 1 13-5l2 2m0-5v5h-5m6 5a8 8 0 0 1-13 5l-2-2m0 5v-5h5m2-7v6m-3-3h6'],
- arena:['M5 6 16 3l11 3v9c0 6-4 11-11 15C9 26 5 21 5 15Z','M8 8l8-2 8 2v7c0 5-3 9-8 12-5-3-8-7-8-12Z M13 21l8-11-4 1-6 8m-1-2 5 4m-3-2-2 3'],
- arenaHealth:['M5 6 16 3l11 3v9c0 6-4 11-11 15C9 26 5 21 5 15Z','M8 8l8-2 8 2v7c0 5-3 9-8 12-5-3-8-7-8-12Z M16 21l-5-5c-3-4 2-7 5-3 3-4 8-1 5 3Z']
-};
-function rewardIcon(kind,d){
- const svg=document.createElementNS(svgNS,'svg');
- svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('class','loot-icon');svg.dataset.kind=kind;svg.setAttribute('aria-hidden','true');
- if(kind.startsWith('dust')){
-  const stones=kind==='dust'?[]:kind==='dust2'?[-32,32]:[-58,58,-28,28];
-  for(const angle of [...stones,0]){
-   const stone=materialIcon('dust');
-   const group=document.createElementNS(svgNS,'g');
-   group.setAttribute('transform',`rotate(${angle} 16 28) translate(0 ${angle?7:0}) scale(1 ${angle ? .76 : 1})`);
-   group.append(...stone.children);svg.append(group);
-  }
- }else{
-  const path=document.createElementNS(svgNS,'path');
-  svg.setAttribute('viewBox','0 0 24 24');
-  path.setAttribute('d',d);path.setAttribute('fill',kind==='legendary'?'#533b18':'#4e1414');
-  path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.35');svg.append(path);
- }
- return svg;
+function relic(kind,extra=''){
+ const icon=node('i',undefined,'relic '+kind+' '+extra);
+ icon.setAttribute('aria-hidden','true');
+ return icon;
 }
-const lootRows=loot.map(([kind,label,d])=>{
- const icon=kind==='spins'?craftIcon('spins'):rewardIcon(kind,d);
+const lootRows=loot.map(([kind,label])=>{
+ const icon=relic(kind,'loot-icon');
  const item=node('li'), chance=node('b','—');item.dataset.kind=kind;
  const short={dust:'1–5',dust2:'×2',dust10:'×10',spins:'×3',legendary:I18n.text('Лег.','Leg.'),mythic:I18n.text('Миф.','Myth.')};
  item.title=label;
@@ -248,28 +230,12 @@ const boostInfo={draw:[I18n.text('Талисман удачи','Lucky Talisman')
 const arenaRunes=new Set(['arena','arenaHealth']);
 const materialNames={C:['обычная','обычные','обычных'],R:['редкая','редкие','редких'],E:['эпическая','эпические','эпических'],L:['легендарная','легендарные','легендарных'],M:['мифическая','мифические','мифических']};
 function craftIcon(kind){
- const icon=document.createElementNS(svgNS,'svg');
- icon.setAttribute('viewBox','0 0 32 32');icon.setAttribute('class','craft-icon');icon.setAttribute('aria-hidden','true');icon.dataset.kind=kind;
- for(const [i,d] of craftIcons[kind].entries()){
-  const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);
-  path.setAttribute('class',i?'craft-engraving':'craft-metal');icon.append(path);
- }
- return icon;
+ const icon=relic(kind,'craft-icon');icon.dataset.kind=kind;return icon;
 }
 const plural=(n,one,few,many)=>n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many;
 const spinLabel=n=>I18n.text(`${n} ${plural(n,'крутка','крутки','круток')}`,`${n} ${n===1?'spin':'spins'}`);
 const craftTitle=(recipe,n=1)=>recipe.boost?`${boostInfo[recipe.boost][0]}${n>1?` ×${n}`:''}`:`+${spinLabel(recipe.spins*n)}`;
-function materialIcon(kind){
- if(kind==='dust'){
-  const icon=$('dustIcon').cloneNode(true);icon.removeAttribute('id');
-  icon.setAttribute('class','craft-material-icon');return icon;
- }
- const icon=document.createElementNS(svgNS,'svg'), path=document.createElementNS(svgNS,'path');
- icon.setAttribute('viewBox','0 0 32 32');icon.setAttribute('class','craft-material-icon');
- icon.setAttribute('aria-hidden','true');icon.dataset.r=kind;
- path.setAttribute('d','M6 23V8l10-4m10 4v16l-10 5-8-4m2-17 7-4 6 3v15l-9 4-4-2Zm5 5 2-3 2 2-2 4Z');
- icon.append(path);return icon;
-}
+function materialIcon(kind){return relic(kind,'craft-material-icon');}
 const recipeRows=[], inventoryRows=[];
 let craftLimit=1;
 function buildCraft(){
@@ -429,7 +395,7 @@ for(const tab of workTabs)tab.onclick=()=>{
  $('craftInventory').parentElement.hidden=tab!==workTabs[2];
  liftIn($(tab.getAttribute('aria-controls')));
 };
-const lootToggle=node('button',I18n.text('Возможные награды','Possible rewards')+'  ›');
+const lootToggle=node('button',I18n.text('Возможные награды','Possible rewards'));
 lootToggle.setAttribute('aria-expanded','false');
 lootToggle.setAttribute('aria-controls','shuffleLoot');
 lootToggle.onclick=()=>{
@@ -601,8 +567,9 @@ function renderSetPage(items){
  $('collectionsSummary').textContent=pages?I18n.text(`Наборов: ${filtered.length}. Страница ${setPage} из ${pages}`,`${filtered.length} sets. Page ${setPage} of ${pages}`):empty;
  pager.replaceChildren();pager.hidden=pages<2;
  if(pages<2)return;
- const prev=pageButton('‹',setPage-1,I18n.text('Предыдущая страница','Previous page'));
- const next=pageButton('›',setPage+1,I18n.text('Следующая страница','Next page'));
+ const prev=pageButton('',setPage-1,I18n.text('Предыдущая страница','Previous page'));
+ const next=pageButton('',setPage+1,I18n.text('Следующая страница','Next page'));
+ prev.className='prev';next.className='next';
  prev.disabled=setPage===1;next.disabled=setPage===pages;
  pager.append(prev);
  for(let n=1;n<=pages;n++)pager.append(pageButton(n,n,I18n.text(`Страница ${n}`,`Page ${n}`)));
@@ -682,6 +649,13 @@ function updateDrawControls(total,blocked){
  drawSize.disabled=blocked||total+state.coins<1;
 }
 let rewardStart=null;
+// The expanded wallet always shows exact balances.
+function shortBalance(n){
+ if(n<10000)return n.toLocaleString(I18n.locale);
+ const [unit,suffix]=n>=1e9?[1e9,'B']:n>=1e6?[1e6,'M']:[1e3,'K'];
+ const value=n/unit;
+ return (value<10?Math.floor(value*10)/10:Math.floor(value)).toLocaleString(I18n.locale)+suffix;
+}
 function refresh(){
  if(!state)return;
  const left=state.freeSpins, spins=state.spins??0, rewardSpins=state.rewardSpins??0, blocked=busy||!!pending;
@@ -694,7 +668,8 @@ function refresh(){
   if(rewardStart&&state[id]>rewardStart[id])continue;
   Effects.finishPayouts();
   field.dataset.balance=value;
-  field.textContent=$(wallet).textContent=value;
+  field.textContent=shortBalance(state[id]);
+  $(wallet).textContent=field.title=value;
   if(!main.inert)accent(field,[{color:'#ffdc91',transform:'translateY(-3px)'},{transform:'none'}],360);
  }
  const freeMinutes=Math.ceil(Math.max(0,state.freeNextAt-clock())/60);
@@ -816,6 +791,7 @@ function table(prefix){
  return {face:$(`${prefix}face`),holder:$(`${prefix}card`),stage:$(`${prefix}stage`),label:$(`${prefix}newCardPanel`),rarity:$(`${prefix}drawRarity`)};
 }
 function resetTable({face,holder,stage,label,rarity}){
+ stage.classList.remove('sealed');
  stage.querySelector('.reveal-fx')?.remove();
  stage.closest('section').classList.remove('draw-resumed');
  face.hidden=true;face.inert=true;face.replaceChildren();face.removeAttribute('data-r');
@@ -824,7 +800,12 @@ function resetTable({face,holder,stage,label,rarity}){
 async function flip(entry,{face,holder,stage,label,rarity},pane){
  // Mount the inert face before turning; backface culling hides it until the edge.
  paint(face,entry.id,true);face.setAttribute('aria-hidden','true');face.hidden=false;
- if(!motion.matches)await waitForFrame(face.querySelector('img'));
+ // The preview is already on the face. Decode full art concurrently with the lift.
+ const photo=face.querySelector('img');
+ if(photo?.decode)void photo.decode().catch(()=>{});
+ $('stage').classList.remove('drawing');
+ const mythic=entry.id[4]==='M';
+ stage.classList.toggle('sealed',mythic);
  let turn,frame,exposed=false;
  const visible=()=>!$(pane).hidden&&targetPane()===pane;
  const expose=()=>{
@@ -836,22 +817,26 @@ async function flip(entry,{face,holder,stage,label,rarity},pane){
   if(visible()&&!document.hidden){DrawSound.reveal(r);Effects.reveal(stage,r);}
  };
  try{
+  if(visible()&&!document.hidden)DrawSound.play();
   if(!document.hidden&&!motion.matches&&visible()&&holder.animate){
-   // A brief lift, edge-on reveal, then a weighted landing. The sound follows the actual edge.
-   const duration=motion.lite?345:({C:680,R:760,E:840,L:940,M:1000})[entry.id[4]]||760;
+   // The edge is the cue for sound and foil. Hold the red seal a little longer.
+   const duration=motion.lite?360:({C:720,R:790,E:860,L:970,M:1240})[entry.id[4]];
+   const edge=motion.lite ? .48 : mythic ? .62 : .5;
    stage.style.setProperty('--turn-time',duration+'ms');
-   const pose=(angle,lift,depth,tilt)=>`translate3d(0,${lift}px,${depth}px) rotateZ(${tilt}deg) rotateY(${angle}deg)`;
+   const pose=(angle,y,scale,tilt)=>`translateY(${y}%) rotateZ(${tilt}deg) rotateY(${angle}deg) scale(${scale})`;
+   const rise=motion.lite?0:1;
    turn=holder.animate([
-    {transform:pose(0,0,0,0),easing:'ease-out'},
-    {offset:.17,transform:pose(-7,-4,14,-1.5),easing:'cubic-bezier(.52,0,.82,.54)'},
-    {offset:.5,transform:pose(90,-13,45,2),easing:'cubic-bezier(.18,.48,.27,1)'},
-    {offset:.84,transform:pose(183,-2,9,-.6),easing:'ease-in-out'},
-    {transform:pose(180,0,0,0)}
+    {transform:pose(0,7*rise,.92,-7*rise),easing:'cubic-bezier(.16,.76,.32,1)'},
+    {offset:edge*.50,transform:pose(0,-2*rise,1.015,0),easing:'ease-in-out'},
+    {offset:edge*.73,transform:pose(-5*rise,-3*rise,1.035,0),easing:'cubic-bezier(.46,0,.8,.55)'},
+    {offset:edge,transform:pose(90,-5*rise,1.055,0),easing:'cubic-bezier(.15,.55,.3,1)'},
+    {offset:.87,transform:pose(180,-1*rise,1.012,0),easing:'ease-out'},
+    {transform:pose(180,0,1,0)}
    ],{duration,fill:'both'});
    stopScene=()=>turn.cancel();
    stage.classList.add('turning');
    const watchEdge=()=>{
-    if(turn.effect.getComputedTiming().progress>=0.5)expose();
+    if(turn.effect.getComputedTiming().progress>=edge)expose();
     else frame=requestAnimationFrame(watchEdge);
    };
    frame=requestAnimationFrame(watchEdge);
@@ -866,6 +851,7 @@ async function reveal(out){
  const list=out.cards;
  if(list.length===1){
   const [entry]=list;
+  resetTable(table(''));
   await flip(entry,table(''),'home');
   return;
  }
@@ -887,7 +873,19 @@ async function reveal(out){
  try{await flip(list[featured],scene,'pack');}
  finally{
   $('packRest').hidden=false;
-  dealIn($('packGrid'),'.pack-entry',9);
+  if(!motion.matches&&!motion.lite&&!document.hidden&&Element.prototype.animate&&targetPane()==='pack'){
+   // Only animate the first visible rows. Reopening the pack never replays the deal.
+   const tiles=[...$('packGrid').querySelectorAll('.tile')].slice(0,9);
+   for(const [index,tile] of tiles.entries()){
+    const cover=node('i',undefined,'pack-back');
+    cover.setAttribute('aria-hidden','true');
+    tile.append(cover);
+    const opts={duration:390,delay:index*38,fill:'backwards',easing:'ease-in-out'};
+    const deal=tile.animate([{transform:'scaleX(1)'},{transform:'scaleX(.025)'},{transform:'scaleX(1)'}],opts);
+    cover.animate([{opacity:1},{offset:.49,opacity:1},{offset:.5,opacity:0},{opacity:0}],{...opts,fill:'both'});
+    deal.finished.then(()=>cover.remove(),()=>cover.remove());
+   }
+  }
   if(targetPane()!=='pack'){
    const link=node('a',I18n.text(`Смотреть результаты ×${list.length}`,`View results ×${list.length}`),'notice-link');link.href='#pack';$('notice').replaceChildren(link);
   }
@@ -947,6 +945,7 @@ async function craftAtBench(id,quantity){
  stopScene=cleanup;
  for(const [i,ms] of strikes.entries())timers.push(setTimeout(()=>DrawSound.cue('hammer',i),ms*tempo));
  try{
+  stack.dataset.r=recipe.material;
   const dust=recipe.material==='dust';
   const at=(ms,frame)=>({...frame,offset:ms/duration});
   const pose=(x,y,angle,scale=1)=>`translate(${x}px,${y}px) rotate(${angle}deg) scale(${scale})`;
@@ -1038,9 +1037,12 @@ async function transact(kind,size,quantity=1,params){
  busy=true;refresh();
  const op=pending, fromNavigation=navigation;
  const before={coins:state.coins,dust:state.dust,season:state.season};
- if(op.kind==='draw'){if(op.size===1)resetTable(table(''));DrawSound.play();}
+ if(op.kind==='draw'){
+  $('stage').classList.add('drawing');
+  $('stage').setAttribute('aria-busy','true');
+ }
  if(op.kind!=='edit-profile')DrawSound.prepareQuest();
- if(op.kind==='break'||op.kind==='craft'||huntActions.has(op.kind))DrawSound.unlock();
+ if(op.kind==='draw'||op.kind==='break'||op.kind==='craft'||huntActions.has(op.kind))DrawSound.unlock();
  if(op.kind==='break'){hideShuffleReveal();$('breakResult').hidden=true;}
  say('');
  let conflict=false;
@@ -1083,6 +1085,8 @@ async function transact(kind,size,quantity=1,params){
   else if(e.status===400||e.status===409){conflict=e.status===409;pending=null;remember();say(e.message);}
   else say(e.status===401?I18n.text('Открой игру заново. Запрос сохранён.','Reopen the game. Your request was saved.'):I18n.text('Ответ не получен. Повтори тот же запрос: двойного списания не будет.','No response was received. Retry the same request; you will not be charged twice.'));
  }finally{
+  $('stage').classList.remove('drawing');
+  $('stage').removeAttribute('aria-busy');
   const payout=rewardStart;
   rewardStart=null;busy=false;refresh();
   if(!$('album').hidden)album();
@@ -1147,7 +1151,7 @@ async function firstScreenArt(){
  });
  const hasBack=activePane==='home'||activePane==='tool-shuffle';
  const back=hasBack?new Image():null;
- if(back){back.src='/art/mobile/wolf.webp';images.push(back);}
+ if(back){back.src=activePane==='home'?'/art/mobile/atlas.webp':'/art/mobile/backs21.webp';images.push(back);}
  // Wait only for images in the first viewport. Failed or slow art keeps its styled placeholder.
  await optionalStartup(Promise.allSettled(images.map(img=>{
   img.loading='eager';return img.decode();
@@ -1165,9 +1169,9 @@ async function firstScreenArt(){
   if(signal.aborted)return;
   key=`grimdeck.pending.${session.player}`;
   try{pending=JSON.parse(sessionStorage.getItem(key));}catch{}
-  const [out,images]=await Promise.all([api('state',undefined,signal),optionalStartup(artRequest,null,400)]);
+  const [out,images]=await Promise.all([api('state',undefined,signal),optionalStartup(artRequest,null,50)]);
   if(signal.aborted)return;
-  art=new Set(images??[]);accept(out);refresh();await route();
+  art=new Set(images??quickIds);accept(out);refresh();await route();
   if(!images)void artRequest.then(late=>{
    if(signal.aborted||!late)return;
    art=new Set(late);warmAlbum();refresh();
