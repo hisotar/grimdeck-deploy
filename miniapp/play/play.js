@@ -274,16 +274,14 @@ const recipeRows=[], inventoryRows=[];
 let craftLimit=1;
 function buildCraft(){
  const t=I18n.text;
- const select=node('select');
+ const select=node('div',undefined,'material-list');
+ select.setAttribute('role','group');
  select.setAttribute('aria-label',t('Материал','Material'));
  const spinList=$('craftSpinList'), boostList=$('craftBoostList'), store=$('craftInventory');
  const recipes=node('div',undefined,'work-list'), items=node('div',undefined,'work-list');
  boostList.append(recipes);store.append(items);
  spinList.append(select);
- select.onchange=()=>{
-  for(const entry of recipeRows)if(!entry.recipe.boost)entry.row.hidden=entry.option!==select.selectedOptions[0];
-  liftIn(spinList.querySelector('.craft-row:not([hidden])'));
- };
+ select.append(node('span',t('Материал','Material')),node('span',t('Есть / нужно','Stock / cost')),node('span',t('Крутки','Spins')));
  function choice(list,box,boost){
   const pick=node('button'),summary=node('small');
   pick.append(craftIcon(boost),node('span',boostInfo[boost][0]),summary);
@@ -332,9 +330,25 @@ function buildCraft(){
   row.append(controls,material,craftIcon(boost||'spins'),copy,remaining,button,receipt);
   if(boost)choice(recipes,row,boost).textContent=t(recipe.cost+' пыли',recipe.cost+' dust');
   else{
-   entry.option=node('option');entry.option.value=key;
-   row.hidden=!!select.length;
-   select.append(entry.option);
+   const pick=node('button'), stock=node('span'), bar=node('progress');
+   pick.type='button';
+   bar.max=recipe.cost;
+   bar.setAttribute('aria-hidden','true');
+   const label=recipe.material==='dust'?t('Пыль','Dust'):rarities[recipe.material][0];
+   const name=node('span',label);
+   name.prepend(materialIcon(recipe.material));
+   pick.append(name,stock,node('b','+'+recipe.spins),bar);
+   row.hidden=!!select.querySelector('button');
+   pick.setAttribute('aria-pressed',String(!row.hidden));
+   pick.onclick=()=>{
+    for(const other of recipeRows)if(other.option){
+     other.row.hidden=other!==entry;
+     other.option.pick.setAttribute('aria-pressed',String(other===entry));
+    }
+    liftIn(row);
+   };
+   entry.option={stock,bar,pick};
+   select.append(pick);
   }
   $(boost?'craftBoostList':'craftSpinList').append(row);recipeRows.push(entry);
   if(boost){
@@ -349,9 +363,8 @@ function updateRecipe({option,less,more,remaining,recipe,amount,material,title,c
  const n=Number(count.value), cost=recipe.cost*n, adjectives=materialNames[recipe.material];
  title.textContent=craftTitle(recipe,n);
  if(option){
-  const label=recipe.material==='dust'?I18n.text('Пыль','Dust'):I18n.text('Повторы','Duplicates')+' · '+rarities[recipe.material][0];
-  const text=label+' — '+have;
-  if(option.textContent!==text)option.textContent=text;
+  option.stock.textContent=have+' / '+recipe.cost;
+  option.bar.value=Math.min(have,recipe.cost);
  }
  less.disabled=blocked||n<=1;more.disabled=blocked||n>=limit;
  remaining.textContent=limit?I18n.text('Останется ','Remaining ')+(have-cost):I18n.text('Не хватает ресурсов','Insufficient materials');
@@ -432,6 +445,7 @@ lootToggle.onclick=()=>{
 $('shuffleLootTitle').replaceChildren(lootToggle);
 function refreshShuffle(blocked){
  const now=clock(), wait=Math.ceil(Math.max(0,shuffleReadyAt-now)/60);
+ $("shuffleBadge").textContent=!state?"":wait?Math.floor(wait/60)+":"+String(wait%60).padStart(2,"0"):I18n.text("Готово","Ready");
  $('breakInfo').textContent=wait?I18n.text(`Следующая через ${Math.floor(wait/60)} ч ${wait%60} мин.`,`Next in ${Math.floor(wait/60)}h ${wait%60}m.`):I18n.text('Раз в 2 часа  ·  Повторы не нужны','Every 2 hours  ·  No duplicates needed');
  $('break').disabled=blocked||!!wait;
  if(!shuffleMastery)return;

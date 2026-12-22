@@ -941,7 +941,7 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
 
 /* Compact chapters */
 :is(#tool-shuffle,#tool-craft,#tool-quests,#tool-rank,#battle,#hunt){
- --surface:#141e26ed;--space:clamp(10px,2.2cqh,24px);font-variant-numeric:lining-nums;
+ --surface:var(--panel);--space:clamp(10px,2.2cqh,24px);font-variant-numeric:lining-nums;
  position:relative;display:flow-root;margin:0 0 8px
 }
 :is(#tool-shuffle,#tool-craft,#tool-quests,#tool-rank)>.deck-back{position:absolute;left:0;top:clamp(15px,4cqh,44px);width:40px;margin:0}
@@ -1371,3 +1371,151 @@ html[data-motion=lite] .mini-celebrate .mini-card-art::before{display:none}
 @keyframes gold-flash{0%{opacity:0;transform:scale(.96)}28%{opacity:1}100%{opacity:0;transform:scale(1.07)}}
 @keyframes seal-burst{0%{opacity:0;transform:scale(.48) rotate(-27deg)}32%{opacity:1}to{opacity:0;transform:scale(1.16) rotate(32deg)}}
 @keyframes veil-burst{0%,100%{opacity:0}20%,48%{opacity:.87}}
+
+/* Grim Deck 2.0 — Brass */
+:root{
+ --ink:#f4efe6;--gold:#e4b372;--line:#393530;--muted:#c5bdb3;
+ --iron:#22211f;--bevel:#302d28;--steel-edge:#464039;
+ --paper:#141311;--panel:#22211f;--ui:Arial,sans-serif;
+ --cut:none;--recess:none
+}
+html,body,#startup,body main,#gameScroll{background:var(--paper)}
+body[data-pane]::before,body::before,#valleyAir{display:none!important}
+body .game-header{
+ background:var(--paper);grid-template-columns:1fr auto 40px 40px;gap:4px;
+ border-bottom:1px solid #ffffff0f
+}
+.brand{display:flex;align-items:center;gap:7px;white-space:nowrap;font:bold clamp(11px,3.55vw,16px) var(--ui)}
+.brand svg{width:24px}
+.game-header .wolf-profile{order:2;width:36px;height:36px;border-color:#554937;box-shadow:none}
+.game-header #openSettings{order:3;width:40px}
+.game-header .purse summary{font:600 14px var(--ui);gap:10px}
+.game-header .purse summary svg:not(.disclosure){width:20px}
+body nav{background:var(--paper);box-shadow:none}
+body nav:before{background:#ffffff14}
+body nav a{font:500 clamp(10px,3vw,13px) var(--ui);color:#c0b9ad;gap:5px}
+body nav a[aria-current]{background:none;color:var(--gold);text-shadow:none}
+body nav a svg{width:27px;height:27px;filter:saturate(.2) brightness(.86)}
+body nav a[aria-current] svg{filter:none}
+#home .wordmark{display:flex;width:100%;margin:16px 0 0;align-items:center;justify-content:space-between;text-shadow:none}
+#home h1,body #album h1,body .deck-tool>h1,.season-hero h1{font:600 clamp(32px,9vw,40px)/1.1 var(--serif);letter-spacing:0;text-shadow:none;text-align:left}
+#home .wordmark span{font:14px var(--ui);text-transform:none;letter-spacing:0}
+#home .wordmark span::before,#home .wordmark span::after{display:none}
+#stage:not([data-r])::before{
+ display:block;width:auto;height:auto;transform:none;border:0;border-radius:0;box-shadow:none;
+ content:"";position:absolute;inset:0 calc(-1 * var(--pad));pointer-events:none;
+ background:url(/art/mobile/atlas.webp) center/cover no-repeat;
+ mask-image:linear-gradient(transparent,#000 13%,#000 85%,transparent);filter:saturate(.66)
+}
+#stage:not([data-r]) :is(.wing,.stack,.contact,.draw-card){opacity:0}
+#stage .wing,#stage .stack,#stage .back,#shuffleScene .shuffle-stack i{
+ background:#241f19 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'%3E%3Cg fill='none' stroke='%23bf9255'%3E%3Crect x='5' y='5' width='90' height='140' rx='5'/%3E%3Ccircle cx='50' cy='75' r='25'/%3E%3C/g%3E%3Cpath fill='%23e3b576' d='M50 50Q53 72 75 75Q53 78 50 100Q47 78 25 75Q47 72 50 50'/%3E%3C/svg%3E") center/100% 100% no-repeat;border:1px solid #987443
+}
+#home .spin-line b,#home .refill{font:14px var(--ui);color:var(--muted)}
+#home .spin-line:before,#home .spin-line:after{display:none}
+#home .actions{grid-template-columns:1fr 24%}
+body #gameScroll section button.primary,#home .actions .draw-count,body .job-poster button{
+ clip-path:none;background:#e2af6f;color:#21170a;box-shadow:none;text-shadow:none;
+ border:0;border-radius:13px;font:600 16px var(--ui)
+}
+body main section button.primary:before,body main section button.primary:after,#home .actions .draw-count:before,#home .actions .draw-count:after{display:none}
+#home .actions .draw-count,body .job-poster button{background:#37332d;color:var(--ink);font:500 15px var(--ui)}
+#home .actions b{font:bold 16px var(--ui)}
+#home .actions small{color:#291809}
+#home .quick-links{display:flex;flex-direction:column;gap:0;background:var(--panel);border-radius:16px;padding:0 16px}
+#home .quick-links a{width:100%;font:15px var(--ui);justify-content:flex-start;background:none;box-shadow:none;color:var(--ink);border:0;text-shadow:none;border-radius:0;min-height:clamp(44px,6.6cqh,60px)}
+#home .quick-links a+a{border-top:1px solid var(--line)}
+#home .quick-links small{margin-left:auto;color:var(--gold);font:14px var(--ui)}
+#home .quick-links svg{width:24px;height:24px}
+#home .quick-links a:after{content:"›";color:var(--muted)}
+body .deck-tool:has(>.deck-back)>h1{padding-left:45px}
+body :is(.daily-list,.craft-quantity,.shuffle-panel,.settings-group,.season-panel,.season-row,.battle-band,.craft-batch,.premium-panel,.settings-panel,.balance){
+ background:var(--panel);box-shadow:none;border:none;border-radius:15px
+}
+body :is(.settings-group,.daily-list,.shuffle-panel,.craft-row,.battle-band,.season-row,.album-controls,.purse,.balance,.job-poster,.craft-switch,.shuffle-info,.hunt-actions) :is(button,a,span,b,small,p,strong,summary),body .album-category-title{
+ font-family:var(--ui);text-shadow:none
+}
+body #album .album-category-title{font:500 15px var(--ui);color:var(--ink)}
+body #album .album-category-title:after{opacity:0}
+body .album-category-count{font:14px var(--ui)}
+body .battle-table .battle-band{background:var(--panel)}
+body .battle-table .battle-band .slot-empty{background:#181715}
+body .job-poster button{font-size:14px}
+body .season-hero{background:none}
+body .journal-title{font-size:23px}
+body .daily-task{font:15px var(--ui)}
+body .shuffle-info{font:14px var(--ui)}
+body .shuffle-panel .shuffle-loot{background:var(--panel)}
+@media(max-width:365px){
+ .brand{font-size:0;gap:0}
+ #home .wordmark{margin-top:8px}
+ body .game-header{grid-template-columns:1fr auto 38px 38px}
+}
+#home .actions #drawNow{background:#e2af6f;color:#21170a;text-shadow:none;border-radius:13px}
+#home .actions #drawNow b{font:bold 16px var(--ui)}
+#gameScroll .deck-tool button.primary{background:#e2af6f;color:#21170a;text-shadow:none}
+#gameScroll .primary:disabled{background:#383530;color:#c2b9ae;opacity:1;filter:none}
+#gameScroll .primary:disabled small{color:inherit}
+#gameScroll .deck-tool h1{margin-top:16px}
+#gameScroll .deck-tool>.deck-back{top:12px}
+#gameScroll #tool-craft .craft-quantity button{background:#393632}
+#gameScroll :is(.shuffle-loot,.craft-batch,.daily-list,.settings-group,#topRows,.season-panel,.season-row,.album-controls,.shuffle-panel,.battle-band,.craft-material){background-color:var(--panel);background-image:none;border-color:transparent;box-shadow:none}
+#gameScroll .album-controls{background:none}
+#gameScroll #album h1{margin-top:16px}
+#gameScroll :is(#tool-quests,#tool-craft,#tool-rank,#tool-shuffle) h1{margin-inline:0;padding-left:44px;font-size:clamp(26px,8cqw,38px)}
+#gameScroll #topSelf{background:#393024;border-color:#68543a;box-shadow:none}
+#gameScroll .shuffle-panel{padding:10px 12px}
+#gameScroll #battleTitle{margin:0;position:absolute;top:8px;left:0;font-size:30px}
+#battle .battle-modes{justify-content:flex-end;gap:14px;margin:6px 0}
+#battle .battle-modes a{font:15px/44px var(--ui)}
+#battle .battle-band .battle-slot{height:clamp(78px,11.8cqh,130px);background:#171614}
+#battle #battleHero,#battleHero .hunt-portrait{min-height:clamp(125px,20cqh,225px)}
+#gameScroll .deck-tool button.primary:disabled,#home #drawNow.primary:disabled{
+ background:#393631;color:#ccc4b9;opacity:1
+}
+#home #drawNow:disabled small{color:inherit}
+#album{position:relative}
+#album #albumCount{position:absolute;top:12px;right:0;font:14px var(--ui);color:var(--muted);margin:0}
+#album #albumProgress{width:100%;height:4px;border:0;margin-bottom:8px}
+#albumProgress::-webkit-progress-bar{background:var(--line)}
+#gameScroll .album-tabs a,#gameScroll .craft-switch button[aria-pressed]{font:14px var(--ui);background:none;text-shadow:none}
+#gameScroll .album-tabs a:after,#gameScroll .craft-switch button[aria-pressed]:after{display:none}
+#gameScroll .album-category-title:before{background:var(--tone);box-shadow:none}
+#gameScroll .album-category-count{font:14px var(--ui)}
+#gameScroll .daily-task,#gameScroll .job-poster button{font:14px var(--ui)}
+#gameScroll .job-poster button{background:#3a352f;box-shadow:none;border:0}
+#gameScroll .job-poster{background:#211f1c}
+#gameScroll .craft-quantity input{accent-color:var(--gold)}
+#gameScroll .craft-row select{font:15px var(--ui)}
+#gameScroll .quick-links a:active{opacity:.72}
+.material-list{
+ display:grid;grid-template-columns:1fr auto auto;gap:0 12px;
+ background:var(--panel);border-radius:14px;padding-top:10px;overflow:hidden;
+ color:var(--muted);font:13px var(--ui)
+}
+.material-list>span{padding-bottom:8px}
+.material-list>span:first-child{padding-left:12px}
+.material-list>span:nth-child(3){padding-right:12px}
+#craftSpinList .material-list button{
+ display:grid;grid-column:1/-1;grid-template-columns:subgrid;position:relative;
+ text-align:left;align-items:center;width:100%;min-height:46px;
+ background:none;box-shadow:none;border:0;border-top:1px solid #ffffff0b;
+ border-radius:0;color:var(--ink);font:14px var(--ui);padding:0
+}
+#craftSpinList .material-list button[aria-pressed=true]{background:#3c3124}
+.material-list button span:first-child{display:flex;align-items:center;gap:8px;padding-left:12px}
+.material-list svg{width:20px;height:20px}
+.material-list b{color:var(--gold);text-align:center}
+.material-list progress{position:absolute;bottom:0;left:40px;width:calc(100% - 56px);height:2px;appearance:none;border:0;accent-color:var(--gold)}
+.material-list progress::-webkit-progress-bar{background:#ffffff0b}
+.material-list progress::-webkit-progress-value{background:var(--gold)}
+#craftSpinList .craft-recipe>.craft-icon{display:none}
+#craftSpinList .craft-quantity{margin-top:12px;border-radius:14px}
+@supports not (grid-template-columns:subgrid){
+ #craftSpinList .material-list button{grid-template-columns:1fr 78px 52px}
+}
+#tool-craft #craftSpinList .craft-quantity{padding-block:6px;border-radius:14px 14px 0 0}
+#tool-craft #craftSpinList .craft-material{min-height:40px}
+#tool-craft #craftSpinList .craft-recipe{gap:6px}
+#tool-craft #craftSpinList button.primary{margin-top:4px}
+#tool-craft #craftSpinList .craft-recipe strong{font:600 16px var(--ui)}

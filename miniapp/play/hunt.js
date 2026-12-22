@@ -82,6 +82,7 @@ const HuntUI=(()=>{
   const titles={draw:t('Открыть карты','Open cards'),craft:t('Выполнить рецепты','Craft recipes'),break:t('Перетасовать колоду','Shuffle the deck')};
   const notices=state?.board?.notices??[];
   const tasks=notices.filter(q=>q.kind!=='hunt');
+  $("questBadge").textContent=tasks.length?tasks.filter(q=>q.progress===q.goal).length+" / "+tasks.length:"";
   const contracts=notices.filter(q=>q.kind==='hunt'&&!q.taken);
   $('questBoard').classList.toggle('busy-day',tasks.length>3);
   const daily=node('div',undefined,'daily-list');

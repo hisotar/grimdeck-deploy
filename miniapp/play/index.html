@@ -1,11 +1,12 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090f14"><title data-i18n-text="GrimDeck — The Continent">GrimDeck — Континент</title>
+<!doctype html><html lang="ru"><head>
+<meta name="application-version" content="2.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141311"><title data-i18n-text="GrimDeck — The Continent">GrimDeck — Континент</title>
 <!-- The splash must paint even while the game stylesheet and scripts are still downloading. -->
 <script>try{const m=localStorage.getItem("grimdeck.motion");if(m==="off"||m==="lite")document.documentElement.dataset.motion=m;}catch{}</script>
 <style>
-html{color-scheme:dark;background:#090f14}body{margin:0}
+html{color-scheme:dark;background:#141311}body{margin:0}
 body:has(#startup[data-phase]:not([data-phase="ready"])){overflow:hidden}
 main[inert]{visibility:hidden;pointer-events:none}
-#startup{box-sizing:border-box;position:fixed;inset:0;z-index:100;display:grid;overflow:auto;overscroll-behavior:contain;text-align:center;color:#e4e2df;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font:14px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 42%,#323436 0,transparent 59%),repeating-linear-gradient(122deg,#ffffff03 0 1px,transparent 1px 6px),#090f14;transition:opacity 180ms ease-out}
+#startup{box-sizing:border-box;position:fixed;inset:0;z-index:100;display:grid;overflow:auto;overscroll-behavior:contain;text-align:center;color:#e4e2df;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font:14px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 42%,#323436 0,transparent 59%),repeating-linear-gradient(122deg,#ffffff03 0 1px,transparent 1px 6px),#141311;transition:opacity 180ms ease-out}
 #startup[hidden],#startup [hidden]{display:none!important}
 #startup[data-phase="ready"]{opacity:0;pointer-events:none}
 .startup-frame{position:fixed;inset:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));border:1px solid #9a9da040;pointer-events:none}
@@ -24,7 +25,7 @@ main[inert]{visibility:hidden;pointer-events:none}
 #startup:not([data-phase="loading"]) .startup-orbit{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#startup{transition:none}.startup-orbit{animation:none}}
 html[data-motion="off"] #startup{transition:none}html[data-motion="off"] .startup-orbit{animation:none}
-#startup{background:linear-gradient(#060c1326,#070c10c9),#090f14 url(/art/mobile/valley.webp) center top/100% 100% no-repeat}
+#startup{background:#141311}
 .startup-frame{border-color:#d6b57647}.startup-frame i{border-color:#e6c58b}.startup-name{color:#fff2df;font-weight:500;letter-spacing:.02em}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-motion=off]) .startup-content{animation:seal-in .42s cubic-bezier(.2,.78,.25,1)}
@@ -33,7 +34,7 @@ html[data-motion="off"] #startup{transition:none}html[data-motion="off"] .startu
 </style>
 <link rel="preload" href="/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link id="gameStyle" rel="stylesheet" href="/play.css" media="print" fetchpriority="high" onload="this.media='all'" onerror="this.dataset.failed='true'">
-<link rel="icon" href="/art/mobile/witcher-icon.png"><link rel="preload" as="image" href="/art/mobile/wing.webp" type="image/webp"><link rel="preload" as="image" href="/art/mobile/wolf.webp" type="image/webp">
+<link rel="icon" href="/art/mobile/witcher-icon.png"><link rel="preload" as="image" href="/art/mobile/atlas.webp" type="image/webp"><link rel="preload" as="image" href="/art/mobile/wolf.webp" type="image/webp">
 <script defer src="https://telegram.org/js/telegram-web-app.js"></script><script defer src="/cards.js"></script><script defer src="/draw-sound.js"></script><script defer src="/i18n.js"></script><script defer src="/settings.js"></script><script defer src="/hunt.js"></script><script defer src="/season.js"></script><script defer src="/effects.js"></script><script defer src="/play.js"></script>
 </head><body data-mode="telegram">
 <div id="startup" data-phase="loading">
@@ -44,7 +45,7 @@ html[data-motion="off"] #startup{transition:none}html[data-motion="off"] .startu
     <clipPath id="grimBackTrim"><rect x="-36" y="-54" width="72" height="108" rx="5"/></clipPath>
     <g id="grimCard">
      <rect x="-36" y="-54" width="72" height="108" rx="5" fill="#302821"/>
-     <image href="/art/mobile/wolf.webp" x="-36" y="-54" width="72" height="108" clip-path="url(#grimBackTrim)"/>
+     <circle r="19" fill="none" stroke="#c79354"/><path d="M0 -19Q2 -2 19 0Q2 2 0 19Q-2 2 -19 0Q-2 -2 0 -19" fill="#e2af6f"/>
      <rect x="-36" y="-54" width="72" height="108" rx="5" fill="none" stroke="#b89669"/>
     </g>
    </defs>
@@ -101,6 +102,7 @@ const grimBoot=(()=>{
 </div>
 <main inert><div id="gameScroll"><header class="game-header">
  <svg width="0" height="0" aria-hidden="true" class="game-symbols"><defs>
+ <linearGradient id="brass" x2="35%" y2="100%"><stop stop-color="#ffdfa0"/><stop offset=".7" stop-color="#d49446"/><stop offset="1" stop-color="#ffe1a0"/></linearGradient>
  <symbol id="sigil-influence" viewBox="0 0 32 32">
   <circle cx="16" cy="16" r="14" fill="#261e30" stroke="#a18ab7"/>
   <path d="M16 7v16m-6 0h12M8 12h16M8 12l-4 7h8l-4-7Zm16 0-4 7h8l-4-7Z" fill="none" stroke="#e7d2ff" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
@@ -110,7 +112,7 @@ const grimBoot=(()=>{
  <symbol id="hunt-star" viewBox="0 0 24 24"><path class="hunt-star-metal" d="m12 1 2.8 6.8L22 6l-4.8 6 4.8 6-7.2-1.8L12 23l-2.8-6.8L2 18l4.8-6L2 6l7.2 1.8Z"/><path class="hunt-star-etch" d="m12 5 1.6 5.4L18 8.4 15 12l3 3.6-4.4-2L12 19l-1.6-5.4-4.4 2L9 12 6 8.4l4.4 2Z"/></symbol>
  <symbol id="nav-arrow" viewBox="0 0 24 24"><path d="M20 12H4m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<a class="wolf-profile" href="#profile" aria-label="Мой профиль" data-i18n-aria-label="My profile"></a>
+<span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#d8a863"/><path fill="url(#brass)" d="M16 1Q18 14 31 16Q18 18 16 31Q14 18 1 16Q14 14 16 1"/></svg>GRIM DECK</span><a class="wolf-profile" href="#profile" aria-label="Мой профиль" data-i18n-aria-label="My profile"></a>
  <details class="purse" id="purse">
   <summary aria-label="Баланс" data-i18n-aria-label="Balance">
    <span title="Кроны" data-i18n-title="Crowns">
@@ -141,7 +143,7 @@ const grimBoot=(()=>{
  </button>
 </header><div id="questToast" role="status" aria-atomic="true"></div><div id="notice" role="status" data-i18n-text="Loading your collection…">Загружаем коллекцию…</div><button id="retry" hidden data-i18n-text="Retry request">Повторить запрос</button><section id="home">
  <div class="home-scene">
- <div class="wordmark"><h1>GRIM DECK</h1><span data-i18n-text="The Witcher">Ведьмак</span></div>
+ <div class="wordmark"><h1 data-i18n-text="Deck">Колода</h1><span data-i18n-text="The Witcher">Ведьмак</span></div>
  <div id="stage" class="draw-stage"><div class="wing" aria-hidden="true"></div><div class="stack" aria-hidden="true"></div><div class="contact" aria-hidden="true"></div><div id="card" class="draw-card"><i class="paper-edge" aria-hidden="true"></i><div class="back" aria-hidden="true"></div><button type="button" id="face" class="front" hidden></button></div><div class="draw-result" role="status" aria-atomic="true"><span id="drawRarity"></span><span id="newCardPanel" class="new-card-label" hidden data-i18n-text="New">Новая</span></div></div>
 <div class="actions">
  <button id="drawNow" class="primary" type="button" disabled>
@@ -162,8 +164,8 @@ const grimBoot=(()=>{
 <div class="refill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="freeTimer"></span></div>
 <p id="drawBoost" class="boost-status" hidden></p>
 <div class="quick-links">
- <a href="#tool-shuffle" data-i18n-text="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h3c6 0 7 12 13 12h4m-4-4 4 4-4 4M2 18h3c3 0 4-2 5-3m4-6c1-2 2-3 5-3h3m-4-4 4 4-4 4"/></svg>Перетасовка</a>
- <a href="#tool-quests" data-i18n-text="Quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-3-7 3zM8 8h8m-8 4h6"/></svg>Задания</a>
+ <a href="#tool-shuffle" data-i18n-text="Shuffle"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M5 4H14L11 22H2ZM18 3L29 7L22 29L11 25ZM20 10L15 15L18 22L23 17Z"/></svg>Перетасовка<small id="shuffleBadge"></small></a>
+ <a href="#tool-quests" data-i18n-text="Quests"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M4 3H27Q32 8 27 11H24V23H9Q12 26 9 29H3Q7 24 6 20V9Q6 6 4 3ZM10 8V10H21V8ZM10 13V15H19V13ZM10 18V20H16V18ZM12 25H29Q29 29 25 29H12Z"/></svg>Задания<small id="questBadge"></small></a>
 </div>
 </div>
 <p id="localMode" hidden data-i18n-text="Local test mode · 120 starting crowns">Локальный стенд · стартовый баланс 120 монет</p>
@@ -266,7 +268,7 @@ const grimBoot=(()=>{
   <div id="collectionAnnouncement" role="status" aria-atomic="true"></div>
  </section>
  <section id="battle" class="deck-tool" aria-labelledby="battleTitle" hidden>
-  <h1 hidden id="battleTitle" data-i18n-text="Battle">Бой</h1>
+  <h1 id="battleTitle" data-i18n-text="Battle">Бой</h1>
   <div class="battle-modes"><a href="#tool-quests" data-i18n-text="Hunt">Охота</a><a href="#glory"><span data-i18n-text="Arena">Арена</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h12v10H4zM6 8V6a4 4 0 0 1 8 0v2M10 12v2"/></svg></a></div>
   <div id="battleHero"></div>
   <div id="battleDeck" class="battle-table"></div>
@@ -429,4 +431,4 @@ const grimBoot=(()=>{
  <div class="card-view-actions"><button id="detailBack" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M20 12H4m0 0 7-7m-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n-text="Go back">Вернуться</span></button></div>
 </section>
 </div>
-<nav aria-label="Разделы" data-i18n-aria-label="Sections"><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16H7zM4 7v14m16-18v14M9 12l3-4 3 4-3 4z"/></svg><span data-i18n-text="Deck">Колода</span></a><a href="#album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14M6 9h3m6 0h3M6 13h3m6 0h3"/></svg><span data-i18n-text="Collection">Коллекция</span></a><a href="#battle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 3 .5L20 18m-4 2 4-4m-2 2 3 3M20 4l-3 .5L4 18m0-2 4 4m-2-2-3 3"/></svg><span data-i18n-text="Battle">Бой</span></a><a href="#tool-craft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12V4h8v5c-4 0-6 1-6 4v3l4 3v1H6v-1l4-3v-3C6 12 3 10 2 6ZM11 16h5"/></svg><span data-i18n-text="Craft">Крафт</span></a><a href="#tool-rank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12c0 7-2 12-6 12S6 10 6 3Zm0 2H2q0 7 7 7m9-7h4q0 7-7 7m-3 3v4m-5 2h10m-8-1 3-2 3 2"/></svg><span data-i18n-text="Top">Топ</span></a></nav></main><dialog id="deckPicker" aria-labelledby="deckPickerTitle"><h2 id="deckPickerTitle" data-i18n-text="Choose a card">Выбор карты</h2><form method="dialog"><button value="cancel" autofocus data-i18n-text="Close">Закрыть</button></form><div id="deckChoices"></div></dialog><dialog id="clearConfirm" aria-labelledby="clearTitle"><h2 id="clearTitle" data-i18n-text="Delete all cards?">Удалить все карты?</h2><p data-i18n-text="All cards and duplicates will be removed from your collection. You will not receive dust. This cannot be undone.">Все карты и копии исчезнут из твоей коллекции. Пыль не начислится. Отменить удаление нельзя.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Delete all cards">Удалить все карты</button></form></dialog><dialog id="dustConfirm" aria-labelledby="dustConfirmTitle"><h2 id="dustConfirmTitle" data-i18n-text="Clear dust?">Обнулить пыль?</h2><p data-i18n-text="You will lose all your dust but keep your cards, spins and crowns.">Вся пыль исчезнет. Карты, крутки и кроны останутся.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Clear dust">Обнулить пыль</button></form></dialog></body></html>
+<nav aria-label="Разделы" data-i18n-aria-label="Sections"><a href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M7 3H3L0 19L5 20ZM25 3H29L32 19L27 20ZM9 2H23V28H9ZM16 6Q15 14 10 15Q15 16 16 24Q17 16 22 15Q17 14 16 6"/></svg><span data-i18n-text="Deck">Колода</span></a><a href="#album"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M4 5L21 2L27 6V29H5Q2 28 2 25V9Q2 6 4 5ZM8 8H25V23H8ZM16 9L11 15L16 22L21 15ZM5 25Q3 26 5 27H24V25ZM5 7H6V23H5Z"/></svg><span data-i18n-text="Collection">Коллекция</span></a><a href="#battle"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M15 1L11 5Q4 7 4 15L1 26L8 24L13 29L12 20L6 14L14 17L16 31L18 17L26 14L20 20L19 29L24 24L31 26L28 15Q28 7 21 5L17 1L16 13Z"/></svg><span data-i18n-text="Battle">Бой</span></a><a href="#tool-craft"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M2 12L10 3L15 7L6 16ZM9 13L12 10L18 16L15 19ZM17 21L20 18L30 26L26 30ZM17 5L22 1L31 10L27 15ZM19 9L22 12L5 30L1 26Z"/></svg><span data-i18n-text="Craft">Крафт</span></a><a href="#tool-rank"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" fill="url(#brass)" stroke="none" d="M1 7L10 15L16 3L22 15L31 7L27 23H5ZM16 12L13 18L16 21L19 18ZM5 25H27V28H5Z"/></svg><span data-i18n-text="Top">Топ</span></a></nav></main><dialog id="deckPicker" aria-labelledby="deckPickerTitle"><h2 id="deckPickerTitle" data-i18n-text="Choose a card">Выбор карты</h2><form method="dialog"><button value="cancel" autofocus data-i18n-text="Close">Закрыть</button></form><div id="deckChoices"></div></dialog><dialog id="clearConfirm" aria-labelledby="clearTitle"><h2 id="clearTitle" data-i18n-text="Delete all cards?">Удалить все карты?</h2><p data-i18n-text="All cards and duplicates will be removed from your collection. You will not receive dust. This cannot be undone.">Все карты и копии исчезнут из твоей коллекции. Пыль не начислится. Отменить удаление нельзя.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Delete all cards">Удалить все карты</button></form></dialog><dialog id="dustConfirm" aria-labelledby="dustConfirmTitle"><h2 id="dustConfirmTitle" data-i18n-text="Clear dust?">Обнулить пыль?</h2><p data-i18n-text="You will lose all your dust but keep your cards, spins and crowns.">Вся пыль исчезнет. Карты, крутки и кроны останутся.</p><form class="confirm-actions" method="dialog"><button value="cancel" autofocus data-i18n-text="Cancel">Отмена</button><button class="danger" value="clear" data-i18n-text="Clear dust">Обнулить пыль</button></form></dialog></body></html>
