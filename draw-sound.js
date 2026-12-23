@@ -60,13 +60,19 @@ window.DrawSound = (() => {
   try {
    const Context=window.AudioContext||window.webkitAudioContext;
    if(!Context)return;
-   if(!audio){
+   if(!audio||audio.state==='closed'){
     audio=new Context();master=audio.createGain();master.gain.value=.8;master.connect(audio.destination);
     paper=audio.createBuffer(1,Math.ceil(audio.sampleRate*.56),audio.sampleRate);
     const data=paper.getChannelData(0);
     for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
    }
-   if(audio.state!=='running')await audio.resume();
+   if(audio.state!=='running'){
+    // Start a source within the tap itself on mobile WebViews.
+    const silent=audio.createBufferSource();
+    silent.buffer=audio.createBuffer(1,1,audio.sampleRate);
+    silent.connect(master);silent.start();
+    await audio.resume();
+   }
    return enabled&&audio.state==='running';
   } catch { return false; }
  }
@@ -85,13 +91,23 @@ window.DrawSound = (() => {
     noise(at,.062,.36,185,1900,.03,9);
     noise(at+.002,.031,.21,2400,6600,.035,9);
     tone(at,510+55*variant,.116,.09,'triangle',420);
-   }else if(name==='hunt-hit'||name==='hunt-counter'){
-    const heavy=name==='hunt-counter';
-    if(heavy){
-     noise(at,.23,.32,85,900,.04,5);
-     for(let i=0;i<3;i++)noise(at+.032*i,.14,.12,700,4600-i*750,.08,5,.65);
-    }else noise(at,.1,.18,330,3200,.05,6);
-    tone(at,heavy?135:345,.13,.08,'triangle',heavy?62:176);
+   }else if(name==='hunt-rush'){
+    noise(at,.185,.40,270,2400,.68,9,.11);
+    noise(at+.052,.123,.19,1300,5200,.64,10);
+   }else if(name==='hunt-hit'){
+    // A hard contact, a low body and a short resonant edge audible on a phone.
+    slap(at);
+    tone(at,265,.245,.47,'triangle',72);
+    tone(at+.009,525,.18,.16,'sine',222);
+    noise(at,.25,.48,130,1650,.02,5,.16);
+    noise(at+.016,.16,.28,1200,4700,.04,5,.47);
+   }else if(name==='hunt-counter'){
+    tone(at,184,.32,.4,'triangle',55);
+    noise(at,.32,.63,90,1200,.03,4);
+    for(let i=0;i<3;i++){
+     noise(at+.051*i,.21,.46,680,5100-i*780,.055,4,.46);
+     tone(at+.051*i,780-i*115,.135,.095,'triangle',164);
+    }
    }else if(name==='forge-ready'){
     tone(at,523.25,.22,.10,'triangle');tone(at+.056,783.99,.27,.08);
    }else if(name==='shuffle-lift'){

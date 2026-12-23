@@ -209,17 +209,18 @@ const HuntUI=(()=>{
   figure.setAttribute('aria-hidden','true');
   portrait.append(figure);
   const id=monsterArt(info);
-  const image=id&&art.has(id)?media(id,false,true).querySelector('img'):null;
+  const image=id!=='WIT_R01'&&art.has(id)?media(id,false,true).querySelector('img'):null;
+  if(id)figure.dataset.art=id;
   if(image){
    portrait.classList.add('has-art');
    image.className='hunt-image';
    image.onerror=()=>{image.remove();portrait.classList.remove('has-art');};
-   figure.append(image);
+   const frame=node('div',undefined,'hunt-crop');
+   frame.append(image);figure.append(frame);
   }
   portrait.append(node('span','◇','hunt-sigil'));
   if(id==='WIT_R01'){
-   portrait.classList.add('griffin');
-   if(image)image.remove();
+   portrait.classList.add('has-art','griffin');
   }
   if(info.reward)portrait.append(pay(info.reward));
   const title=node('h2',monsterName(info.name)),tier=strength(info,false);
@@ -230,9 +231,18 @@ const HuntUI=(()=>{
   portrait.append(title,stats(info.atk??atk,info.hp===undefined?info.maxHp??hp:null,'foe-stats'));
   if(info.hp!==undefined){
    const health=node('p',t('Здоровье: ','Health: '),'enemy-health');
-   health.append(node('b',info.hp,'enemy-hp'),` / ${info.maxHp}`);portrait.append(health);
+   const track=node('span',undefined,'hunt-life');
+   track.setAttribute('aria-hidden','true');
+   track.append(node('i'));
+   health.append(node('b',info.hp,'enemy-hp'),` / ${info.maxHp}`,track);
+   portrait.append(health);
+   portrait.dataset.maxHp=info.maxHp;
   }
   return portrait;
+ }
+ function setEnemyHealth(portrait,hp){
+  portrait.querySelector('.enemy-hp').textContent=hp;
+  portrait.querySelector('.hunt-life i').style.transform='scaleX('+hp/portrait.dataset.maxHp+')';
  }
  function render(blocked, displayFight=state?.fight){
   if(animating)return;
@@ -272,7 +282,7 @@ const HuntUI=(()=>{
    monster.dataset.portrait=portraitKey;
   }
   if(fight){
-   monster.querySelector('.enemy-hp').textContent=fight.monster.hp;
+   setEnemyHealth(monster.firstElementChild,fight.monster.hp);
    table($('huntDeck'),fight.units,false,true,huntTarget);
    if(Number.isInteger(huntTarget)&&fight.status==='active'){
     const name=cards.get(fight.units[huntTarget]?.id)?.[1]??t('карта','card');
@@ -333,37 +343,53 @@ const HuntUI=(()=>{
   try{
    if(enabled()){
     slot.classList.add(counter?'under-claw':'charging');
-    // Keep the monster's stats fixed as its illustration draws back and lunges.
-    const aim=(event.slot%3-1)*15;
-    await move(attacker,counter?[
-     {transform:'none'},
-     {offset:.56,transform:'translateY(-7px) scale(.93)',easing:'ease-in'},
-     {transform:'translate('+aim+'px,19px) scale(1.19)'}
-    ]:[
-     {transform:'none'},
-     {offset:.32,transform:'translateY(4px) scale(.98)'},
-     {transform:'translate('+(-aim*.4)+'px,-16px) scale(1.06)'}
-    ],counter?245:112,'linear');
+    if(counter){
+     const aim=(event.slot%3-1)*15;
+     await move(figure,[
+      {transform:'none',easing:'ease-out'},
+      {offset:.56,transform:'translateY(-7px) scale(.93)',easing:'ease-in'},
+      {offset:.7,transform:'translateY(-7px) scale(.93)',easing:'ease-in'},
+      {transform:'translate('+aim+'px,12px) scale(1.09)'}
+     ],395,'linear');
+    }else{
+     // Strike with the leading edge. Both positions are in the same scroll pane.
+     const from=slot.getBoundingClientRect(),to=figure.getBoundingClientRect();
+     const dx=to.left+to.width*.45-(from.left+from.width/2);
+     const dy=to.top+to.height*.49-from.top;
+     const windup='translate3d('+Math.max(-9,-dx*.055)+'px,12px,0) scale(1.09)';
+     await move(slot,[{transform:'none'},{transform:windup}],210,settleEase);
+     if(!enabled())return;
+     DrawSound.cue('hunt-rush');
+     await move(slot,[{transform:windup},
+      {transform:'translate3d('+dx+'px,'+dy+'px,0) scale(.94)'}
+     ],175,'cubic-bezier(.58,.01,.85,.5)');
+    }
    }
    if(!viewing())return;
    if(counter){
     slot.querySelector('.unit-hp').textContent=event.unitHp;
     slot.classList.toggle('defeated',!event.unitHp);
-   }else monster.querySelector('.enemy-hp').textContent=event.monsterHp;
+   }else setEnemyHealth(monster,event.monsterHp);
    if(!enabled())return;
    DrawSound.cue(counter?'hunt-counter':'hunt-hit');
-   const duration=counter?(fatal?465:355):196;
+   const duration=counter?(fatal?730:615):515;
    const hit=node('span',undefined,'hunt-impact');
    hit.setAttribute('aria-hidden','true');
    const cuts=wound(counter,side);
    const damage=node('b','−'+event.damage);
    hit.append(cuts,damage);target.append(hit);layers.push(hit);
-   move(attacker,[{transform:getComputedStyle(attacker).transform},{transform:'none'}],duration,settleEase);
+   // Freeze briefly at contact, rebound, then settle before the next attacker.
+   const contact=getComputedStyle(attacker).transform;
+   move(attacker,[
+    {transform:contact},{offset:.16,transform:contact,easing:'cubic-bezier(.22,.74,.19,1)'},
+    {offset:.8,transform:counter?'none':'translateY(4px) scale(.98)'},{transform:'none'}
+   ],duration,'linear');
    move(counter?slot:figure,[
     {transform:'none'},
-    {offset:.24,transform:counter?'translate('+side*6+'px,11px) scale(.94)':'translate('+side*5+'px,-5px) scale(.97)'},
-    {offset:.58,transform:'translateY(-2px)'},{transform:'none'}
-   ],duration);
+    {offset:.12,transform:counter?'translate('+side*6+'px,11px) scale(.94)':'translate(6px,-9px) scale(.91)'},
+    {offset:.28,transform:'translate(-3px,3px) scale(1.02)'},
+    {offset:.48,transform:'translateY(-2px)'},{transform:'none'}
+   ],duration,'ease-out');
    move(cuts,[{clipPath:counter?'inset(0 0 100% 0)':'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],counter?145:90);
    if(fatal){
     // Separate the two sides of the actual portrait along a jagged tear.
@@ -401,7 +427,13 @@ const HuntUI=(()=>{
    const version=navigation+Number(targetPane()==='battle');
    if(targetPane()==='battle')await go('hunt');
    const viewing=()=>!skipped&&!document.hidden&&navigation===version&&targetPane()==='hunt'&&!motion.matches;
-   if(!replay||!viewing())return;
+   if(!replay){
+    if(!document.hidden&&navigation===version&&targetPane()==='hunt'){
+     DrawSound.cue(fight.status==='won'?'hunt-hit':'hunt-counter');
+    }
+    return;
+   }
+   if(!viewing())return;
    skip.hidden=false;
    skip.onclick=()=>{skipped=true;stopScene?.();};
    const status=$('huntOutcome');
@@ -409,9 +441,12 @@ const HuntUI=(()=>{
    for(const [i,events] of rounds.entries()){
     if(!viewing())break;
     liftIn(status);
-    status.textContent=t(`Раунд ${initial.turn+i+1}`,`Round ${initial.turn+i+1}`);
+    const round=t(`Раунд ${initial.turn+i+1}`,`Round ${initial.turn+i+1}`);
     for(const event of events){
      if(!viewing())break;
+     const counter=event.unitHp!==undefined;
+     status.classList.toggle('counter',counter);
+     status.textContent=round+'  ·  '+(counter?t('Ответ монстра','Monster counters'):t('Ваша атака','Your attack'));
      await animateHit(event,viewing);
     }
    }

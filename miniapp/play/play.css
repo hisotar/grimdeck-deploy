@@ -1017,20 +1017,33 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
  height:auto;aspect-ratio:auto;min-height:clamp(145px,23cqh,264px);border:none;border-radius:0;box-shadow:none;
  text-align:left;justify-items:start;align-content:center;gap:9px;padding:12px var(--pad);margin-inline:calc(-1 * var(--pad));width:auto;background:none
 }
-:is(#battleHero,#huntEnemy) .hunt-portrait:before{
- content:'';position:absolute;inset:0 0 0 40%;z-index:-1;background:transparent;
- mask-image:linear-gradient(transparent,#000 18%,#000 72%,transparent)
+:is(#battleHero,#huntEnemy) .hunt-portrait:before{display:none}
+.hunt-figure{
+ position:absolute;inset:0 0 0 44%;z-index:-2;pointer-events:none;container-type:size;
+ display:grid;grid-template:100% / 100%;place-items:center;transform-origin:50% 62%
 }
-.hunt-figure{position:absolute;inset:0;z-index:-2;pointer-events:none}
 .griffin .hunt-figure{
- background:url(/art/mobile/griffin.webp) right center/contain no-repeat;
- mask-image:linear-gradient(#000 75%,transparent);inset:0 -2% 0 41%
+ background:url(/art/mobile/griffin.webp) center/contain no-repeat;
+ mask-image:linear-gradient(#000 76%,transparent)
 }
-.hunt-portrait .hunt-sigil{display:none}
+/* Keep a consistent portrait window across viewport shapes. Focus on the
+   creature in each illustration, with the printed card frame outside the fade. */
+.hunt-crop{
+ width:min(100%,108cqh);height:min(100%,93cqw);min-height:0;min-width:0;
+ mask-image:radial-gradient(ellipse 52% 51% at 50% 50%,#000 46%,#000b 70%,transparent 98%)
+}
 :is(#battleHero,#huntEnemy) .hunt-image{
- inset:-19% -7% auto auto;width:69%;height:141%;object-fit:cover;object-position:center 14%;background:none;
- mask-image:radial-gradient(ellipse 55% 36% at 51% 51%,black 36%,transparent 99%)
+ position:static;display:block;object-fit:cover;object-position:50% var(--focus,36%);background:none
 }
+.hunt-figure[data-art^=WIT_R]:not([data-art=WIT_R05]) .hunt-image{transform:scale(1.1)}
+
+.hunt-figure:is([data-art=WIT_C03],[data-art=WIT_C19]){--focus:53%}
+.hunt-figure[data-art=WIT_C12]{--focus:68%}
+.hunt-figure:is([data-art=WIT_C16],[data-art=WIT_C17],[data-art=WIT_C22]){--focus:21%}
+.hunt-figure:is([data-art=WIT_C33],[data-art=WIT_C34],[data-art=WIT_R14],[data-art=WIT_R07]){--focus:0%}
+.hunt-figure:is([data-art=WIT_R03],[data-art=WIT_R08]){--focus:12%}
+.hunt-figure[data-art=WIT_R05]{--focus:45%}
+.hunt-portrait:not(.has-art) .hunt-sigil{position:absolute;right:23%;top:38%}
 :is(#battleHero,#huntEnemy) .hunt-portrait h2{font:600 clamp(22px,7.2cqw,36px)/1 var(--serif);max-width:49%;overflow-wrap:anywhere}
 .hunt-portrait h2 small{display:block;font:14px system-ui;color:var(--gold)}
 .hunt-portrait .hunt-stars{margin-left:7px;vertical-align:middle}
@@ -1594,7 +1607,17 @@ body .media.quick-art,body .card-portrait .media.quick-art:has(img){
 
 /* Melee: the impact stays attached to the actor even while scrolling. */
 #hunt .battle-slot.charging,#hunt .battle-slot.under-claw{z-index:3;box-shadow:0 6px 16px #000b}
-#hunt .battle-slot.charging{outline:1px solid var(--gold)}
+#hunt .battle-slot.charging{outline:1px solid var(--gold);box-shadow:0 12px 20px #000b,0 0 14px #f4ab4e55}
+#hunt .enemy-health{width:45%;font-variant-numeric:tabular-nums}
+.hunt-life{display:block;height:5px;margin-top:7px;overflow:hidden;border-radius:4px;background:#50312b}
+.hunt-life i{display:block;height:100%;background:#da8065;transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off],[data-motion=lite]) .hunt-life i{transition:transform .32s ease-out}
+}
+#hunt #huntOutcome.hunt-round{background:var(--panel);border:none;border-radius:10px;color:var(--gold);font:600 15px/1.2 var(--ui)}
+#hunt #huntOutcome.hunt-round.counter{color:#ffac91;background:#38251f}
+#hunt .hunt-portrait .hunt-impact b{top:-16%}
+
 #hunt .battle-slot.under-claw{outline:1px solid #ad5344;overflow:hidden}
 .hunt-impact{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;z-index:4}
 .hunt-cuts{position:absolute;inset:0;width:100%;height:100%;fill:#ffdaa0;stroke:#824719;stroke-width:.7;filter:drop-shadow(0 2px 3px #381101)}
@@ -1602,7 +1625,7 @@ body .media.quick-art,body .card-portrait .media.quick-art:has(img){
 .under-claw .hunt-cuts{fill:#240e0b;stroke:#f38e68;stroke-width:1;filter:drop-shadow(0 2px 1px #000) drop-shadow(0 -2px 3px #c33219)}
 #hunt .torn{z-index:0}
 #hunt .torn .media{opacity:1;filter:none}
-.hunt-impact b{position:relative;font:700 23px/1 var(--ui);color:#fff1cf;text-shadow:0 1px 4px #160500,0 0 10px #240900;animation:damage-lift .27s ease-out both}
+.hunt-impact b{position:relative;font:700 28px/1 var(--ui);color:#fff1cf;text-shadow:0 1px 4px #160500,0 0 10px #240900;animation:damage-lift .46s ease-out both}
 #hunt .battle-band{background:var(--panel)}
 #hunt .battle-slot{background:#161411}
 #hunt .hunt-intent{border:0;border-left:2px solid #be7759;border-radius:4px;background:#30231f;color:#f7d8c0}
