@@ -988,8 +988,20 @@ async function transact(kind,size,quantity=1,params){
  busy=true;refresh();
  const op=pending, fromNavigation=navigation;
  const before={coins:state.coins,dust:state.dust,season:state.season};
+ let lift,liftDone;
  if(op.kind==='draw'){
-  $('stage').classList.add('drawing');
+  const stage=$('stage');
+  if(activePane==='home'&&!stage.dataset.r&&!motion.matches&&!document.hidden&&$('card').animate){
+   stage.classList.add('lifting');
+   lift=$('card').animate([
+    {transform:'translate(-2%,3%) rotate(12deg) skewX(-5deg) scale(1.04,.87)'},
+    {transform:'translateY(-4%) rotate(-2deg) scale(1.04)',offset:.72},
+    {transform:'none'}
+   ],{duration:motion.lite?155:385,easing:'cubic-bezier(.27,.58,.35,1)'});
+   liftDone=lift.finished.catch(()=>{});
+   stopScene=()=>lift.cancel();
+  }
+  stage.classList.add('drawing');
   $('stage').setAttribute('aria-busy','true');
  }
  if(op.kind!=='edit-profile')DrawSound.prepareQuest();
@@ -1010,7 +1022,11 @@ async function transact(kind,size,quantity=1,params){
   if(!['strike','auto-hunt','edit-profile'].includes(op.kind))HuntUI.showRewards(out.questRewards);
   if(huntActions.has(op.kind))await HuntUI.apply(out,op,prior,fromNavigation);
   else if(op.kind==='edit-profile'){SeasonUI.saved(out.profileIdentity);say(I18n.text('Профиль сохранён.','Profile saved.'));}
-  else if(op.kind==='draw'){SettingsUI.drawRecorded();await reveal(out);}
+  else if(op.kind==='draw'){
+   SettingsUI.drawRecorded();
+   if(lift){await liftDone;stopScene=null;}
+   await reveal(out);
+  }
   else if(op.kind==='craft')await craftAtBench(out.crafted,out.craftedQuantity??1);
   else if(op.kind==='activate-boost')say(I18n.text(`Активировано: ${boostInfo[out.activated][0]}`,`Activated: ${boostInfo[out.activated][0]}`));
   else if(op.kind==='grant')say(I18n.text(`Начислено тестовых круток: ${out.granted}`,`Test spins granted: ${out.granted}`));
@@ -1036,7 +1052,8 @@ async function transact(kind,size,quantity=1,params){
   else if(e.status===400||e.status===409){conflict=e.status===409;pending=null;remember();say(e.message);}
   else say(e.status===401?I18n.text('Открой игру заново. Запрос сохранён.','Reopen the game. Your request was saved.'):I18n.text('Ответ не получен. Повтори тот же запрос: двойного списания не будет.','No response was received. Retry the same request; you will not be charged twice.'));
  }finally{
-  $('stage').classList.remove('drawing');
+  if(lift){lift.cancel();stopScene=null;}
+  $('stage').classList.remove('drawing','lifting');
   $('stage').removeAttribute('aria-busy');
   const payout=rewardStart;
   rewardStart=null;busy=false;refresh();

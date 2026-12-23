@@ -1019,30 +1019,34 @@ body[data-pane=tool-collections] #gameScroll>*{flex:none}
 }
 :is(#battleHero,#huntEnemy) .hunt-portrait:before{display:none}
 .hunt-figure{
- position:absolute;inset:0 0 0 44%;z-index:-2;pointer-events:none;container-type:size;
+ position:absolute;inset:0 0 0 41%;z-index:-2;pointer-events:none;
  display:grid;grid-template:100% / 100%;place-items:center;transform-origin:50% 62%
 }
 .griffin .hunt-figure{
- background:url(/art/mobile/griffin.webp) center/contain no-repeat;
+ background:url(/art/mobile/griffin.webp) right center/contain no-repeat;
  mask-image:linear-gradient(#000 76%,transparent)
 }
 /* Keep a consistent portrait window across viewport shapes. Focus on the
    creature in each illustration, with the printed card frame outside the fade. */
-.hunt-crop{
- width:min(100%,108cqh);height:min(100%,93cqw);min-height:0;min-width:0;
- mask-image:radial-gradient(ellipse 52% 51% at 50% 50%,#000 46%,#000b 70%,transparent 98%)
+/* The scene runs to the edges. A shadow protects the text on the left. */
+#battleHero .hunt-portrait,#huntEnemy .hunt-portrait{
+ margin:6px 0 12px;border-radius:16px;box-shadow:inset 0 0 0 1px #e6bb811a;
+ background:linear-gradient(110deg,#24211e,#171616 55%,#332a23);overflow:hidden
 }
+.hunt-crop{width:100%;height:100%;min-height:0;min-width:0;
+ mask-image:linear-gradient(90deg,transparent,#0009 16%,#000 34%,#000 86%,#0006 100%)}
 :is(#battleHero,#huntEnemy) .hunt-image{
  position:static;display:block;object-fit:cover;object-position:50% var(--focus,36%);background:none
 }
-.hunt-figure[data-art^=WIT_R]:not([data-art=WIT_R05]) .hunt-image{transform:scale(1.1)}
-
+.hunt-figure[data-art^=WIT_R] .hunt-image{transform:scale(1.12)}
+.hunt-figure[data-art=WIT_R05] .hunt-image{transform:scale(1.06);object-position:center 54%}
 .hunt-figure:is([data-art=WIT_C03],[data-art=WIT_C19]){--focus:53%}
 .hunt-figure[data-art=WIT_C12]{--focus:68%}
 .hunt-figure:is([data-art=WIT_C16],[data-art=WIT_C17],[data-art=WIT_C22]){--focus:21%}
-.hunt-figure:is([data-art=WIT_C33],[data-art=WIT_C34],[data-art=WIT_R14],[data-art=WIT_R07]){--focus:0%}
+.hunt-figure:is([data-art=WIT_C33],[data-art=WIT_C34]){--focus:0%}
+.hunt-figure:is([data-art=WIT_R14],[data-art=WIT_R07]){--focus:7%}
 .hunt-figure:is([data-art=WIT_R03],[data-art=WIT_R08]){--focus:12%}
-.hunt-figure[data-art=WIT_R05]{--focus:45%}
+.hunt-figure:is([data-art=WIT_R07],[data-art=WIT_R14]) .hunt-image{transform:scale(1.24);transform-origin:50% 30%}
 .hunt-portrait:not(.has-art) .hunt-sigil{position:absolute;right:23%;top:38%}
 :is(#battleHero,#huntEnemy) .hunt-portrait h2{font:600 clamp(22px,7.2cqw,36px)/1 var(--serif);max-width:49%;overflow-wrap:anywhere}
 .hunt-portrait h2 small{display:block;font:14px system-ui;color:var(--gold)}
@@ -1384,7 +1388,7 @@ body nav a[aria-current] svg{filter:none}
  background:url(/art/mobile/atlas.webp) center/cover no-repeat;
  mask-image:linear-gradient(transparent,#000 13%,#000 85%,transparent);filter:saturate(.66)
 }
-#stage:not([data-r]):not(.turning) :is(.wing,.stack,.contact,.draw-card){opacity:0}
+#stage:not([data-r]):not(.turning):not(.lifting) :is(.wing,.stack,.contact,.draw-card){opacity:0}
 #home .spin-line b,#home .refill{font:14px var(--ui);color:var(--muted)}
 #home .spin-line:before,#home .spin-line:after{display:none}
 #home .actions{grid-template-columns:1fr 24%}
@@ -1576,7 +1580,7 @@ body .media.quick-art,body .card-portrait .media.quick-art:has(img){
 .engraved:before{content:'';position:absolute;inset:5%;border:1px solid currentColor;opacity:.5;border-radius:4px}
 .engraved:after{content:'';position:absolute;top:19%;width:44%;aspect-ratio:1;border:1px solid currentColor;transform:rotate(45deg);opacity:.42}
 #stage .table-art{opacity:1;z-index:0}
-#stage:is(.turning,[data-r]) .table-art{opacity:0}
+#stage:is(.turning,.lifting,[data-r]) .table-art{opacity:0}
 #stage .back,#pack-stage .back,#stage .stack,#stage .wing,#pack-stage .stack,
 #shuffleScene .shuffle-stack i,.is-missing .media,.craft-stack i,.pack-back{
  background:#191310 url(/art/mobile/backs21.webp) left center/200% 100% no-repeat;border:0;border-radius:6% / 4%
@@ -1585,12 +1589,13 @@ body .media.quick-art,body .card-portrait .media.quick-art:has(img){
 .draw-stage .draw-card{transform-style:preserve-3d}
 .draw-stage.turning .draw-card{will-change:transform}
 .draw-stage.turning.sealed .back{box-shadow:0 0 34px #ca342499,0 12px 30px #0009}
-@keyframes ready-lift{to{transform:translateY(-3px) scale(1.025);filter:saturate(.88) brightness(1.15)}}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-motion=off]) #stage .table-art{transition:opacity .26s}
- html:not([data-motion=off]) #stage.drawing:not([data-r]) .table-art{animation:ready-lift .42s ease-out both}
+ html:not([data-motion=off]) #stage .table-art{transition:opacity .32s,transform .38s}
+ html:not([data-motion=off]) #stage.lifting .table-art{transform:scale(1.07)}
  html:not([data-motion=off]) #stage :is(.wing,.stack,.contact){transition:opacity .28s}
+ html:not([data-motion=off]) #stage.lifting.drawing :is(.wing,.stack){animation:spread-deck .36s ease-out both}
 }
+@keyframes spread-deck{from{transform:rotate(12deg) scale(.86);opacity:0}}
 .pack-back{position:absolute;inset:0;pointer-events:none;z-index:5}
 .draw-stage.turning .back,.draw-stage.turning .front{opacity:1;backface-visibility:hidden}
 #craftOverlay{background:#0e0d0beb;backdrop-filter:blur(5px)}
@@ -1637,8 +1642,22 @@ body .media.quick-art,body .card-portrait .media.quick-art:has(img){
 #tool-rank #topSeason{justify-content:flex-start;gap:6px 12px}
 #tool-rank #topMonth{color:var(--gold)}
 #tool-rank #topDeadline,#tool-rank #topEndTime,#tool-rank #topStatus{color:var(--muted)}
-#tool-rank #topStatus{font:13px/1.45 var(--ui);margin:8px 0 14px;text-align:left}
-#tool-rank #topRows .season-identity b{font:600 clamp(16px,4.8cqw,21px)/1.15 var(--serif)}
+#tool-rank #topStatus{font:15px/1.45 var(--ui);margin:8px 0 14px;text-align:left}
+#tool-rank #topRows .season-identity b{font:600 clamp(17px,4.8cqw,21px)/1.2 var(--ui)}
 #topRows .season-score{color:var(--ink);font-variant-numeric:tabular-nums}
 #topRows [data-podium]:after{background:var(--panel)}
 #topRows .season-row[aria-current]{background:#e2af6f0b}
+
+#tool-rank #topSeason :is(#topMonth,#topDeadline,#topEndDate,#topEndTime){font:500 15px/1.4 var(--ui)}
+#tool-rank #topMonth{font-weight:700}
+#topRows .season-identity small{font:14px/1.35 var(--ui);color:var(--muted);margin-top:3px}
+#topRows .season-place,#topRows .season-score,#topSelf>span:first-child,#topSelf>span:nth-child(4){font:600 17px/1.2 var(--ui)}
+#topRows .season-row{min-height:72px;gap:7px;grid-template-columns:32px auto minmax(0,1fr) auto}
+#topSelf .self-label{font:600 16px/1.25 var(--ui)}
+#topRows .season-identity b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#topRows .season-score{max-width:7em}
+@container (width < 365px){
+ #topRows{padding-inline:7px}
+ #topRows .season-row{gap:5px;grid-template-columns:27px auto minmax(0,1fr) auto}
+ #tool-rank .season-portrait{width:32px;height:32px}
+}

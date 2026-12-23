@@ -344,12 +344,12 @@ const HuntUI=(()=>{
    if(enabled()){
     slot.classList.add(counter?'under-claw':'charging');
     if(counter){
-     const aim=(event.slot%3-1)*15;
+     const aim=(event.slot%3-1)*10;
      await move(figure,[
       {transform:'none',easing:'ease-out'},
-      {offset:.56,transform:'translateY(-7px) scale(.93)',easing:'ease-in'},
-      {offset:.7,transform:'translateY(-7px) scale(.93)',easing:'ease-in'},
-      {transform:'translate('+aim+'px,12px) scale(1.09)'}
+      {offset:.56,transform:'translateY(-3px) scale(1.05)',easing:'ease-in'},
+      {offset:.7,transform:'translateY(-3px) scale(1.05)',easing:'ease-in'},
+      {transform:'translate('+aim+'px,9px) scale(1.19)'}
      ],395,'linear');
     }else{
      // Strike with the leading edge. Both positions are in the same scroll pane.
@@ -386,9 +386,9 @@ const HuntUI=(()=>{
    ],duration,'linear');
    move(counter?slot:figure,[
     {transform:'none'},
-    {offset:.12,transform:counter?'translate('+side*6+'px,11px) scale(.94)':'translate(6px,-9px) scale(.91)'},
-    {offset:.28,transform:'translate(-3px,3px) scale(1.02)'},
-    {offset:.48,transform:'translateY(-2px)'},{transform:'none'}
+    {offset:.12,transform:counter?'translate('+side*6+'px,11px) scale(.94)':'translate(6px,-7px) scale(1.13)'},
+    {offset:.28,transform:'translate(-3px,3px) scale(1.06)'},
+    {offset:.48,transform:'translateY(-2px) scale(1.03)'},{transform:'none'}
    ],duration,'ease-out');
    move(cuts,[{clipPath:counter?'inset(0 0 100% 0)':'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],counter?145:90);
    if(fatal){
